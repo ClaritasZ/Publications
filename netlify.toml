@@ -41,6 +41,18 @@
   to = "/reports/sample/:splat"
   status = 301
 
+# The reports series closed in October 2026. Its overview pages send visitors to the
+# publications page; the report PDFs themselves stay at their published addresses.
+[[redirects]]
+  from = "/nl/reports/*"
+  to = "/nl/"
+  status = 301
+
+[[redirects]]
+  from = "/en/reports/*"
+  to = "/en/"
+  status = 301
+
 # The root has no page of its own: Dutch browsers go to /nl/, everyone else to /en/.
 [[redirects]]
   from = "/"
