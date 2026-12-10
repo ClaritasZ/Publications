@@ -105,15 +105,21 @@ jobs:
               )
               return decode_json(body, f"GitHub API {path}")
 
-          organization_data = graphql("query { account { organization { id name channels { id name service isQueuePaused } } } }")
-          organization = organization_data["account"]["organization"]
-          linkedin = [channel for channel in organization["channels"] if channel.get("service") == "linkedin"]
+          organizations = graphql("query { account { organizations { id } } }")["account"]["organizations"]
+          linkedin = []
+          for organization in organizations:
+              channels = graphql(
+                  "query { channels(input: { organizationId: " + literal(organization["id"]) +
+                  ", filter: { isLocked: false } }) { id name displayName service type } }"
+              )["channels"]
+              for candidate in channels:
+                  names = [str(candidate.get(field) or "").strip().casefold() for field in ("name", "displayName")]
+                  if candidate.get("service") == "linkedin" and candidate.get("type") == "page" and "claritasz" in names:
+                      linkedin.append((organization["id"], candidate))
           if len(linkedin) != 1:
-              raise SystemExit(f"Expected exactly one LinkedIn channel, found {len(linkedin)}")
-          channel = linkedin[0]
-          if channel.get("isQueuePaused"):
-              raise SystemExit("The ClaritasZ LinkedIn channel is paused")
-          print(f"Buffer connection OK: {organization['name']} / {channel['name']}")
+              raise SystemExit(f"Expected exactly one unlocked ClaritasZ LinkedIn company page, found {len(linkedin)}")
+          org_id, channel = linkedin[0]
+          print(f"Buffer connection OK: {channel.get('displayName') or channel.get('name')}")
 
           if EVENT == "workflow_dispatch":
               print("Manual connection check only; no LinkedIn post created")
@@ -210,7 +216,7 @@ jobs:
               raise SystemExit(f"LinkedIn image must be 1200x627, found {width}x{height}")
 
           recent = graphql(
-              "query { posts(input: { organizationId: " + literal(organization["id"]) +
+              "query { posts(input: { organizationId: " + literal(org_id) +
               ", sort: [{ field: createdAt, direction: desc }], first: 100) " +
               "{ edges { node { id text status } } } }"
           )
@@ -230,7 +236,7 @@ jobs:
                   "url": image_url,
                   "metadata": {
                       "name": f"{stem}.png",
-                      "organizationId": organization["id"],
+                      "organizationId": org_id,
                   },
               }).encode("utf-8"),
           )
@@ -246,7 +252,7 @@ jobs:
                   raise SystemExit(f"Buffer image processing failed: {upload}")
               time.sleep(3)
               asset_data = graphql(
-                  "query { assets(input: { organizationId: " + literal(organization["id"]) +
+                  "query { assets(input: { organizationId: " + literal(org_id) +
                   ", ids: [" + literal(asset_id) + "]) { id status type } }"
               )
               assets = asset_data.get("assets") or []
@@ -257,7 +263,7 @@ jobs:
               raise SystemExit("Buffer image did not become ready in time; no post created")
 
           mutation = (
-              "mutation { createPost(input: { organizationId: " + literal(organization["id"]) +
+              "mutation { createPost(input: { organizationId: " + literal(org_id) +
               ", channelId: " + literal(channel["id"]) +
               ", text: " + literal(text.strip()) +
               ", mode: shareNow, metadata: { linkedin: { linkAttachment: { url: " + literal(site_url) +
