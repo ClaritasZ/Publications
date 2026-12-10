@@ -7,6 +7,7 @@ on:
     paths:
       - linkedin-outbox/*.json
       - linkedin-outbox/retry/*.json
+      - linkedin-outbox/status/*.json
       - .github/workflows/claritasz-linkedin.yml
 
 permissions:
@@ -133,6 +134,22 @@ jobs:
           changed = compare.get("files", [])
           if len(changed) >= 300:
               raise SystemExit("Compare result may be incomplete")
+          status_requests = [item for item in changed if re.fullmatch(r"linkedin-outbox/status/RN-\d{4}-\d{2}-\d{2}\.json", item["filename"])]
+          if status_requests:
+              if len(status_requests) != 1 or status_requests[0]["status"] != "added":
+                  raise SystemExit("Expected one new status request")
+              status_path = status_requests[0]["filename"]
+              status_info = github_json(f"contents/{status_path}?ref={AFTER}")
+              import base64
+              check = decode_json(base64.b64decode(status_info["content"]), status_path)
+              note = status_path.rsplit("/", 1)[-1][:-5]
+              if not isinstance(check, dict) or set(check) != {"note_id", "post_id"} or check["note_id"] != note:
+                  raise SystemExit("Invalid status request")
+              post = graphql("query { post(input: { id: " + literal(check["post_id"]) + " }) { id channelId text status } }")["post"]
+              if post["channelId"] != channel["id"] or f"{SITE_PREFIX}/{note}" not in (post.get("text") or ""):
+                  raise SystemExit("Buffer post does not match the requested note and company page")
+              print(f"Verified Buffer post {post['id']}: {post['status']}")
+              raise SystemExit(0)
           outbox = [item for item in changed if re.fullmatch(r"linkedin-outbox/(?:retry/)?RN-\d{4}-\d{2}-\d{2}(?:-retry[1-9]\d*)?\.json", item["filename"])]
           if not outbox:
               print("No new LinkedIn outbox record; connection check only")
@@ -320,4 +337,12 @@ jobs:
               raise SystemExit(f"Buffer createPost failed: {result}")
           post = result["post"]
           print(f"Buffer post {post.get('id')}: {post.get('status')}")
+          for _ in range(8):
+              if post["status"] in {"sent", "error"}:
+                  break
+              time.sleep(3)
+              post = graphql("query { post(input: { id: " + literal(post["id"]) + " }) { id status } }")["post"]
+          print(f"Final observed Buffer status: {post['status']}")
+          if post["status"] == "error":
+              raise SystemExit("Buffer reported a LinkedIn delivery error")
           PY
