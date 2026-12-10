@@ -216,9 +216,9 @@ jobs:
               raise SystemExit(f"LinkedIn image must be 1200x627, found {width}x{height}")
 
           recent = graphql(
-              "query { posts(input: { organizationId: " + literal(org_id) +
-              ", sort: [{ field: createdAt, direction: desc }], first: 100) " +
-              "{ edges { node { id text status } } } }"
+              "query { posts(first: 100, input: { organizationId: " + literal(org_id) +
+              ", filter: { status: [draft,error,needs_approval,scheduled,sending,sent], channelIds: [" +
+              literal(channel["id"]) + "] } }) { edges { node { id text status } } } }"
           )
           existing = [edge["node"] for edge in recent["posts"]["edges"]]
           if any(note_id in (post.get("text") or "") or site_url in (post.get("text") or "") for post in existing):
@@ -263,14 +263,13 @@ jobs:
               raise SystemExit("Buffer image did not become ready in time; no post created")
 
           mutation = (
-              "mutation { createPost(input: { organizationId: " + literal(org_id) +
-              ", channelId: " + literal(channel["id"]) +
+              "mutation { createPost(input: { channelId: " + literal(channel["id"]) +
               ", text: " + literal(text.strip()) +
-              ", mode: shareNow, metadata: { linkedin: { linkAttachment: { url: " + literal(site_url) +
+              ", schedulingType: automatic, mode: shareNow, metadata: { linkedin: { linkAttachment: { url: " + literal(site_url) +
               ", title: " + literal(metadata["title"]) +
               ", description: " + literal(metadata["description_en"]) +
               ", thumbnail: { id: " + literal(asset_id) + " } } } }) { " +
-              "__typename ... on PostActionSuccess { post { id status externalLink } } " +
+              "__typename ... on PostActionSuccess { post { id status } } " +
               "... on MutationError { message } } }"
           )
           result = graphql(mutation)["createPost"]
@@ -278,6 +277,4 @@ jobs:
               raise SystemExit(f"Buffer createPost failed: {result}")
           post = result["post"]
           print(f"LinkedIn publication accepted by Buffer: {post.get('id')} / {post.get('status')}")
-          if post.get("externalLink"):
-              print(post["externalLink"])
           PY
