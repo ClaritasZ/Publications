@@ -40,7 +40,7 @@ jobs:
 
           API = "https://api.buffer.com"
           UPLOADS = "https://uploads.buffer.com"
-          GRAPHQL = f"{API}/graphql"
+          GRAPHQL = API
           TOKEN = os.environ.get("BUFFER_API_KEY", "")
           EVENT = os.environ.get("EVENT_NAME", "")
           BEFORE = os.environ.get("BEFORE_SHA", "")
@@ -68,7 +68,10 @@ jobs:
               except Exception as error:
                   raise SystemExit(f"{label} did not return valid JSON: {error}")
 
-          def graphql(query):
+          def graphql(query, variables=None):
+              payload = {"query": query}
+              if variables is not None:
+                  payload["variables"] = variables
               status, _, body = request(
                   GRAPHQL,
                   method="POST",
@@ -76,7 +79,7 @@ jobs:
                       "Authorization": f"Bearer {TOKEN}",
                       "Content-Type": "application/json",
                   },
-                  body=json.dumps({"query": query}).encode("utf-8"),
+                  body=json.dumps(payload).encode("utf-8"),
               )
               payload = decode_json(body, "Buffer GraphQL")
               if status != 200 or payload.get("errors"):
@@ -293,18 +296,26 @@ jobs:
               raise SystemExit("Buffer image did not become ready in time; no post created")
 
           print("Buffer thumbnail ready; creating the LinkedIn post.")
-          mutation = (
-              "mutation { createPost(input: { channelId: " + literal(channel["id"]) +
-              ", text: " + literal(text.strip()) +
-              ", schedulingType: automatic, mode: shareNow" +
-              ", metadata: { linkedin: { linkAttachment: { url: " + literal(site_url) +
-              ", title: " + literal(metadata["title"]) +
-              ", description: " + literal(metadata["description_en"]) +
-              ", thumbnail: { id: " + literal(asset_id) + " } } } }) { " +
-              "__typename ... on PostActionSuccess { post { id status } } " +
-              "... on MutationError { message } } }"
-          )
-          result = graphql(mutation)["createPost"]
+          mutation = """mutation CreatePublication($input: CreatePostInput!) {
+              createPost(input: $input) {
+                  __typename
+                  ... on PostActionSuccess { post { id status } }
+                  ... on MutationError { message }
+              }
+          }"""
+          post_input = {
+              "channelId": channel["id"],
+              "text": text.strip(),
+              "schedulingType": "automatic",
+              "mode": "shareNow",
+              "metadata": {"linkedin": {"linkAttachment": {
+                  "url": site_url,
+                  "title": metadata["title"],
+                  "description": metadata["description_en"],
+                  "thumbnail": {"id": asset_id},
+              }}},
+          }
+          result = graphql(mutation, {"input": post_input})["createPost"]
           if result.get("__typename") != "PostActionSuccess":
               raise SystemExit(f"Buffer createPost failed: {result}")
           post = result["post"]
