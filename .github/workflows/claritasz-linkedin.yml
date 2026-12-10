@@ -173,7 +173,7 @@ jobs:
               raise SystemExit("Expected an ISO UTC due_at timestamp")
           due_at = datetime.fromisoformat(due)
           local_due = due_at.astimezone(ZoneInfo("Europe/Amsterdam"))
-          slots = {1: (16, 0), 2: (16, 0), 3: (17, 0), 4: (15, 0), 5: (9, 0)}
+          slots = {0: (22, 0), 1: (16, 0), 2: (16, 0), 3: (17, 0), 4: (15, 0), 5: (9, 0), 6: (22, 0)}
           if slots.get(local_due.weekday()) != (local_due.hour, local_due.minute):
               raise SystemExit("Due time is outside the agreed ClaritasZ schedule")
           if due_at <= datetime.now(timezone.utc):
