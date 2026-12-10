@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Validate publication package and schedule LinkedIn
+      - name: Validate publication package and send to LinkedIn
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           EVENT_NAME: ${{ github.event_name }}
@@ -36,8 +36,6 @@ jobs:
           import time
           import urllib.error
           import urllib.request
-          from datetime import datetime, timezone
-          from zoneinfo import ZoneInfo
 
           API = "https://api.buffer.com"
           UPLOADS = "https://uploads.buffer.com"
@@ -145,7 +143,7 @@ jobs:
           import base64
           record = decode_json(base64.b64decode(file_info["content"]), record_path)
 
-          allowed_record = {"approved", "note_id", "url", "text", "image", "due_at"}
+          allowed_record = {"approved", "note_id", "url", "text", "image"}
           if not isinstance(record, dict) or set(record) != allowed_record:
               raise SystemExit(f"Outbox fields must be exactly {sorted(allowed_record)}")
           note_id = record.get("note_id")
@@ -168,16 +166,6 @@ jobs:
           word_count = len(" ".join(lines[:-1]).split())
           if not 400 <= word_count <= 600:
               raise SystemExit("Expected 400–600 words excluding the final URL")
-          due = record.get("due_at")
-          if not isinstance(due, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00Z", due):
-              raise SystemExit("Expected an ISO UTC due_at timestamp")
-          due_at = datetime.fromisoformat(due)
-          local_due = due_at.astimezone(ZoneInfo("Europe/Amsterdam"))
-          slots = {0: (22, 0), 1: (16, 0), 2: (16, 0), 3: (17, 0), 4: (15, 0), 5: (9, 0), 6: (22, 0)}
-          if slots.get(local_due.weekday()) != (local_due.hour, local_due.minute):
-              raise SystemExit("Due time is outside the agreed ClaritasZ schedule")
-          if due_at <= datetime.now(timezone.utc):
-              raise SystemExit("Publication slot has passed")
           if not isinstance(image_url, str):
               raise SystemExit("Image URL is missing")
 
@@ -280,22 +268,20 @@ jobs:
           if asset_status != "ready":
               raise SystemExit("Buffer image did not become ready in time; no post created")
 
-          if due_at <= datetime.now(timezone.utc):
-              raise SystemExit("Publication slot passed during validation")
           mutation = (
               "mutation { createPost(input: { channelId: " + literal(channel["id"]) +
               ", text: " + literal(text.strip()) +
-              ", schedulingType: automatic, mode: customScheduled, dueAt: " + literal(due) +
+              ", schedulingType: automatic, mode: shareNow" +
               ", metadata: { linkedin: { linkAttachment: { url: " + literal(site_url) +
               ", title: " + literal(metadata["title"]) +
               ", description: " + literal(metadata["description_en"]) +
               ", thumbnail: { id: " + literal(asset_id) + " } } } }) { " +
-              "__typename ... on PostActionSuccess { post { id status dueAt } } " +
+              "__typename ... on PostActionSuccess { post { id status } } " +
               "... on MutationError { message } } }"
           )
           result = graphql(mutation)["createPost"]
           if result.get("__typename") != "PostActionSuccess":
               raise SystemExit(f"Buffer createPost failed: {result}")
           post = result["post"]
-          print(f"Buffer post {post.get('id')}: {post.get('status')} at {post.get('dueAt')}")
+          print(f"Buffer post {post.get('id')}: {post.get('status')}")
           PY
