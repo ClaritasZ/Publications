@@ -1,0 +1,57 @@
+name: ClaritasZ LinkedIn connection
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/claritasz-linkedin.yml'
+permissions:
+  contents: read
+jobs:
+  verify-buffer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+    steps:
+      - name: Verify the ClaritasZ LinkedIn connection (read only)
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error
+          token = os.environ.get("BUFFER_API_KEY", "")
+          if not token:
+              raise SystemExit("BUFFER_API_KEY is missing.")
+          def query(q):
+              req = urllib.request.Request(
+                  "https://api.buffer.com",
+                  data=json.dumps({"query": q}).encode(),
+                  headers={"Authorization": "Bearer " + token,
+                           "Content-Type": "application/json"},
+                  method="POST")
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as resp:
+                      payload = json.load(resp)
+              except urllib.error.HTTPError as error:
+                  raise SystemExit(f"Buffer HTTP status: {error.code}") from None
+              except (OSError, ValueError):
+                  raise SystemExit("Could not read Buffer API response.") from None
+              if payload.get("errors") or not payload.get("data"):
+                  raise SystemExit("Buffer rejected the read-only request.")
+              return payload["data"]
+          orgs = query("query { account { organizations { id } } }")["account"]["organizations"]
+          matches = []
+          for org in orgs:
+              channels = query("query { channels(input: { organizationId: " +
+                               json.dumps(org["id"]) +
+                               ", filter: { isLocked: false } }) { id name displayName service type } }")["channels"]
+              for channel in channels:
+                  names = [str(channel.get(k) or "").strip().casefold()
+                           for k in ("name", "displayName")]
+                  if str(channel["service"]).lower() == "linkedin" and "claritasz" in names:
+                      matches.append(channel)
+          if len(matches) != 1:
+              raise SystemExit("Expected exactly one unlocked LinkedIn channel named ClaritasZ; found " + str(len(matches)))
+          print("Buffer API access and ClaritasZ LinkedIn channel verified.")
+          print("No post created. Channel type:", matches[0].get("type"))
+          PY
