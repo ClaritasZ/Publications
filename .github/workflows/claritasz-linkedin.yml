@@ -219,21 +219,25 @@ jobs:
           metadata = decode_json(metadata_body, "Per-note metadata")
           register = decode_json(index_body, "Research Note register")
           required = {"note_id", "date", "title", "file", "description_en", "description_nl"}
-          allowed = required | {"keywords"}
+          allowed = required | {"keywords", "topics"}
           if not isinstance(metadata, dict) or not required.issubset(metadata) or not set(metadata).issubset(allowed):
-              raise SystemExit("Per-note metadata does not follow interface 00.002")
+              raise SystemExit("Per-note metadata does not follow interface 00.002 or 00.003")
           if metadata["note_id"] != note_id or metadata["date"] != note_id[3:]:
               raise SystemExit("Metadata note_id/date mismatch")
           if metadata["file"] != f"{stem}.pdf":
               raise SystemExit("Metadata PDF filename mismatch")
-          for field in ("title", "description_en", "description_nl"):
-              if not isinstance(metadata[field], str) or not metadata[field].strip():
-                  raise SystemExit(f"Metadata field {field} is empty")
-          if "keywords" in metadata and (
-              not isinstance(metadata["keywords"], list)
-              or not all(isinstance(item, str) and item.strip() for item in metadata["keywords"])
-          ):
-              raise SystemExit("Metadata keywords must be non-empty strings")
+          if not isinstance(metadata["title"], str) or not metadata["title"].strip():
+              raise SystemExit("Metadata title is empty")
+          for field in ("description_en", "description_nl"):
+              if not isinstance(metadata[field], str):
+                  raise SystemExit(f"Metadata field {field} must be a string")
+          label_fields = {"keywords", "topics"} & metadata.keys()
+          if len(label_fields) > 1:
+              raise SystemExit("Use topics or legacy keywords, not both")
+          for field in label_fields:
+              labels = metadata[field]
+              if not isinstance(labels, list) or not all(isinstance(item, str) and item.strip() for item in labels):
+                  raise SystemExit(f"Metadata {field} must be a list of non-empty strings")
 
           notes = register.get("notes") if isinstance(register, dict) else None
           if not isinstance(notes, list):
@@ -242,6 +246,8 @@ jobs:
           if len(matches) != 1:
               raise SystemExit("Register must contain exactly one entry for the Note")
           expected_index_item = {field: metadata[field] for field in required}
+          if "topics" in metadata:
+              expected_index_item["topics"] = metadata["topics"]
           if matches[0] != expected_index_item:
               raise SystemExit("Register entry and immutable per-note metadata differ")
 
@@ -328,10 +334,11 @@ jobs:
               "metadata": {"linkedin": {"linkAttachment": {
                   "url": site_url,
                   "title": metadata["title"],
-                  "description": metadata["description_en"],
                   "thumbnail": {"id": asset_id},
               }}},
           }
+          if metadata["description_en"].strip():
+              post_input["metadata"]["linkedin"]["linkAttachment"]["description"] = metadata["description_en"]
           result = graphql(mutation, {"input": post_input})["createPost"]
           if result.get("__typename") != "PostActionSuccess":
               raise SystemExit(f"Buffer createPost failed: {result}")
