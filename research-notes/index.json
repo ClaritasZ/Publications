@@ -1,0 +1,12 @@
+{
+  "notes": [
+    {
+      "note_id": "RN-2026-12-10",
+      "date": "2026-12-10",
+      "title": "What Does a Green Dashboard Prove?",
+      "file": "ClaritasZ_RN-2026-12-10_What_Does_a_Green_Dashboard_Prove.pdf",
+      "description_en": "A claims example shows how to verify whether customers can submit and retrieve a claim when the component health checks are green.",
+      "description_nl": "Een claimvoorbeeld laat zien hoe je toetst of klanten een claim kunnen indienen en terugvinden wanneer de technische controles op groen staan."
+    }
+  ]
+}
