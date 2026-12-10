@@ -1,0 +1,28 @@
+{
+  "papers": [
+    {
+      "date": "2026-09-29",
+      "title": "The Governance Chain",
+      "file": "the-governance-chain.pdf",
+      "description_en": "Source, policy, principle, framework, guideline, measure. How decisions flow through an organisation.",
+      "description_nl": "Bron, beleid, principe, kader, richtlijn, maatregel. Hoe besluiten door een organisatie stromen.",
+      "topics": []
+    },
+    {
+      "date": "2026-09-29",
+      "title": "Explicit Grounds",
+      "file": "explicit-grounds.pdf",
+      "description_en": "Architecture practice in complex, changing environments.",
+      "description_nl": "Architectuurpraktijk in complexe, veranderende omgevingen.",
+      "topics": []
+    },
+    {
+      "date": "2026-09-30",
+      "title": "A Grammar of Work",
+      "file": "the-grammar-of-work.pdf",
+      "description_en": "A seven object grammar for describing services through explicit relations, owners and agreements.",
+      "description_nl": "Een model met zeven objecten voor het beschrijven van diensten via expliciete relaties, eigenaren en afspraken.",
+      "topics": []
+    }
+  ]
+}

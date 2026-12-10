@@ -4,14 +4,25 @@
 [build]
   command = "python3 build.py"
   publish = "."
-  # Skip the build (exit 0) when a push only touches research notes, the
-  # LinkedIn outbox or workflows. Notes are read live from GitHub by
-  # assets/research-notes.js, so they need no build and cost no credits.
-  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':(exclude)research-notes' ':(exclude)linkedin-outbox' ':(exclude).github'"
+  # Skip the build (exit 0) when a push only touches publications, topics.json,
+  # the LinkedIn outbox or workflows. Publications are read live from GitHub by
+  # assets/publications.js, so they need no build and cost no credits.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':(exclude)research-notes' ':(exclude)papers' ':(exclude)essays' ':(exclude)topics.json' ':(exclude)linkedin-outbox' ':(exclude).github'"
 
-# Every research note has its own address; one page shows them all.
+# Every publication has its own address; one page shows them all. Files that
+# exist in the deploy, such as /papers/the-governance-chain.pdf, still win.
 [[redirects]]
   from = "/research-notes/RN-*"
+  to = "/note/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/papers/*"
+  to = "/note/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/essays/*"
   to = "/note/index.html"
   status = 200
 # Reports moved from the root into reports/. Old paths keep working.

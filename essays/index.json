@@ -1,0 +1,28 @@
+{
+  "essays": [
+    {
+      "date": "2026-09-29",
+      "title": "Ambiguity Is the Attack Surface",
+      "file": "ClaritasZ_Ambiguity_Is_the_Attack_Surface_v1_0.pdf",
+      "description_en": "A reflection or argument, developing a single thought.",
+      "description_nl": "Een reflectie of betoog, dat één gedachte uitwerkt.",
+      "topics": []
+    },
+    {
+      "date": "2026-10-04",
+      "title": "Any Direction Will Do",
+      "file": "ClaritasZ_Any_Direction_Will_Do_v1_0.pdf",
+      "description_en": "Why test design determines what agentic AI testing can show, and what risks it creates.",
+      "description_nl": "Waarom goed testontwerp bepaalt wat agentic AI-tests aantonen en welke risico’s ze scheppen.",
+      "topics": []
+    },
+    {
+      "date": "2026-10-13",
+      "title": "The Nihilist Who Cannot Escape Morality",
+      "file": "ClaritasZ_The_Nihilist_Who_Cannot_Escape_Morality.pdf",
+      "description_en": "",
+      "description_nl": "",
+      "topics": []
+    }
+  ]
+}
