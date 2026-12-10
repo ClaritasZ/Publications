@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - linkedin-outbox/*.json
+      - linkedin-outbox/retry/*.json
       - .github/workflows/claritasz-linkedin.yml
 
 permissions:
@@ -129,7 +130,7 @@ jobs:
           changed = compare.get("files", [])
           if len(changed) >= 300:
               raise SystemExit("Compare result may be incomplete")
-          outbox = [item for item in changed if re.fullmatch(r"linkedin-outbox/RN-\d{4}-\d{2}-\d{2}\.json", item["filename"])]
+          outbox = [item for item in changed if re.fullmatch(r"linkedin-outbox/(?:retry/)?RN-\d{4}-\d{2}-\d{2}(?:-retry[1-9]\d*)?\.json", item["filename"])]
           if not outbox:
               print("No new LinkedIn outbox record; connection check only")
               raise SystemExit(0)
@@ -137,6 +138,17 @@ jobs:
               raise SystemExit("Expected exactly one newly added outbox record")
 
           record_path = outbox[0]["filename"]
+          if record_path.startswith("linkedin-outbox/retry/"):
+              retry = re.fullmatch(r"linkedin-outbox/retry/(RN-\d{4}-\d{2}-\d{2})-retry[1-9]\d*\.json", record_path)
+              if retry is None:
+                  raise SystemExit("Invalid recovery request path")
+              retry_info = github_json(f"contents/{record_path}?ref={AFTER}")
+              import base64
+              retry_record = decode_json(base64.b64decode(retry_info["content"]), record_path)
+              if retry_record != {"note_id": retry.group(1), "retry": True}:
+                  raise SystemExit("Invalid recovery request")
+              record_path = f"linkedin-outbox/{retry.group(1)}.json"
+              print(f"Recovery requested for {retry.group(1)}; using the original publication record.")
           file_info = github_json(f"contents/{record_path}?ref={AFTER}")
           if file_info.get("type") != "file" or not file_info.get("content"):
               raise SystemExit("Outbox record is missing or not a file")
@@ -221,14 +233,26 @@ jobs:
           if (width, height) != (1200, 627):
               raise SystemExit(f"LinkedIn image must be 1200x627, found {width}x{height}")
 
-          recent = graphql(
-              "query { posts(first: 100, input: { organizationId: " + literal(org_id) +
-              ", filter: { status: [draft,error,needs_approval,scheduled,sending,sent], channelIds: [" +
-              literal(channel["id"]) + "] } }) { edges { node { id text status } } } }"
-          )
-          existing = [edge["node"] for edge in recent["posts"]["edges"]]
-          if any(note_id in (post.get("text") or "") or site_url in (post.get("text") or "") for post in existing):
-              raise SystemExit("A Buffer post for this Research Note already exists; refusing a duplicate")
+          print("Public package validated; checking existing Buffer posts.")
+          cursor = None
+          for _ in range(100):
+              after = ", after: " + literal(cursor) if cursor else ""
+              recent = graphql(
+                  "query { posts(first: 50" + after + ", input: { organizationId: " + literal(org_id) +
+                  ", filter: { status: [draft,error,needs_approval,scheduled,sending,sent], channelIds: [" +
+                  literal(channel["id"]) + "] } }) { edges { node { text status } } pageInfo { hasNextPage endCursor } } }"
+              )["posts"]
+              existing = [edge["node"] for edge in recent["edges"]]
+              if any(note_id in (post.get("text") or "") or site_url in (post.get("text") or "") for post in existing):
+                  raise SystemExit("A Buffer post for this Research Note already exists; refusing a duplicate")
+              if not recent["pageInfo"]["hasNextPage"]:
+                  break
+              cursor = recent["pageInfo"]["endCursor"]
+              if not cursor:
+                  raise SystemExit("Unable to complete the Buffer duplicate check")
+          else:
+              raise SystemExit("Buffer duplicate check exceeded its page limit")
+          print("Buffer duplicate check passed; uploading the thumbnail.")
 
           upload_status, _, upload_body = request(
               f"{UPLOADS}/uploads/url",
@@ -268,6 +292,7 @@ jobs:
           if asset_status != "ready":
               raise SystemExit("Buffer image did not become ready in time; no post created")
 
+          print("Buffer thumbnail ready; creating the LinkedIn post.")
           mutation = (
               "mutation { createPost(input: { channelId: " + literal(channel["id"]) +
               ", text: " + literal(text.strip()) +
