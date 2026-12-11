@@ -134,130 +134,213 @@ jobs:
           changed = compare.get("files", [])
           if len(changed) >= 300:
               raise SystemExit("Compare result may be incomplete")
-          status_requests = [item for item in changed if re.fullmatch(r"linkedin-outbox/status/RN-\d{4}-\d{2}-\d{2}\.json", item["filename"])]
-          if status_requests:
-              if len(status_requests) != 1 or status_requests[0]["status"] != "added":
-                  raise SystemExit("Expected one new status request")
-              status_path = status_requests[0]["filename"]
-              status_info = github_json(f"contents/{status_path}?ref={AFTER}")
+          # Legacy Research Notes and explicitly approved ad-hoc publications share the same channel.
+          RN_ID = r"RN-\d{4}-\d{2}-\d{2}"
+          PUB_ID = r"PUB-(?:essays|papers|prompts)-[A-Za-z0-9][A-Za-z0-9_.-]*"
+          ID = rf"(?:{RN_ID}|{PUB_ID})"
+          def read_record(path):
+              info = github_json(f"contents/{path}?ref={AFTER}")
+              if info.get("type") != "file" or not info.get("content"):
+                  raise SystemExit(f"Record missing or not a file: {path}")
               import base64
-              check = decode_json(base64.b64decode(status_info["content"]), status_path)
-              note = status_path.rsplit("/", 1)[-1][:-5]
-              if not isinstance(check, dict) or set(check) != {"note_id", "post_id"} or check["note_id"] != note:
+              return decode_json(base64.b64decode(info["content"]), path)
+
+          status_requests = [item for item in changed if re.fullmatch(rf"linkedin-outbox/status/{ID}\.json", item["filename"])]
+          outbox = [item for item in changed if re.fullmatch(rf"linkedin-outbox/(?:{ID}|retry/{ID}-retry[1-9]\d*)\.json", item["filename"])]
+          if status_requests:
+              if outbox or len(status_requests) != 1 or status_requests[0]["status"] != "added":
+                  raise SystemExit("Expected one new status request and no publication request")
+              status_path = status_requests[0]["filename"]
+              check = read_record(status_path)
+              publication_id = status_path.rsplit("/", 1)[-1][:-5]
+              key = "note_id" if re.fullmatch(RN_ID, publication_id) else "publication_id"
+              if not isinstance(check, dict) or set(check) != {key, "post_id"} or check[key] != publication_id or not isinstance(check["post_id"], str) or not check["post_id"]:
                   raise SystemExit("Invalid status request")
+              original = read_record(f"linkedin-outbox/{publication_id}.json")
+              if original.get(key) != publication_id or original.get("approved") is not True:
+                  raise SystemExit("Status request does not match an approved record")
+              expected_url = original.get("url")
+              if not isinstance(expected_url, str) or not expected_url.startswith("https://publications.claritasz.com/"):
+                  raise SystemExit("Status request lacks a stable ClaritasZ URL")
               post = graphql("query { post(input: { id: " + literal(check["post_id"]) + " }) { id channelId text status } }")["post"]
-              if post["channelId"] != channel["id"] or f"{SITE_PREFIX}/{note}" not in (post.get("text") or ""):
-                  raise SystemExit("Buffer post does not match the requested note and company page")
+              if post["channelId"] != channel["id"] or expected_url not in (post.get("text") or ""):
+                  raise SystemExit("Buffer post does not match the requested publication and company page")
               print(f"Verified Buffer post {post['id']}: {post['status']}")
               raise SystemExit(0)
-          outbox = [item for item in changed if re.fullmatch(r"linkedin-outbox/(?:retry/)?RN-\d{4}-\d{2}-\d{2}(?:-retry[1-9]\d*)?\.json", item["filename"])]
+
           if not outbox:
               print("No new LinkedIn outbox record; connection check only")
               raise SystemExit(0)
           if len(outbox) != 1 or outbox[0]["status"] != "added":
               raise SystemExit("Expected exactly one newly added outbox record")
-
           record_path = outbox[0]["filename"]
           if record_path.startswith("linkedin-outbox/retry/"):
-              retry = re.fullmatch(r"linkedin-outbox/retry/(RN-\d{4}-\d{2}-\d{2})-retry[1-9]\d*\.json", record_path)
+              retry = re.fullmatch(rf"linkedin-outbox/retry/({ID})-retry[1-9]\d*\.json", record_path)
               if retry is None:
                   raise SystemExit("Invalid recovery request path")
-              retry_info = github_json(f"contents/{record_path}?ref={AFTER}")
-              import base64
-              retry_record = decode_json(base64.b64decode(retry_info["content"]), record_path)
-              if retry_record != {"note_id": retry.group(1), "retry": True}:
+              publication_id = retry.group(1)
+              key = "note_id" if re.fullmatch(RN_ID, publication_id) else "publication_id"
+              if read_record(record_path) != {key: publication_id, "retry": True}:
                   raise SystemExit("Invalid recovery request")
-              record_path = f"linkedin-outbox/{retry.group(1)}.json"
-              print(f"Recovery requested for {retry.group(1)}; using the original publication record.")
-          file_info = github_json(f"contents/{record_path}?ref={AFTER}")
-          if file_info.get("type") != "file" or not file_info.get("content"):
-              raise SystemExit("Outbox record is missing or not a file")
-          import base64
-          record = decode_json(base64.b64decode(file_info["content"]), record_path)
-
-          allowed_record = {"approved", "note_id", "url", "text", "image"}
-          if not isinstance(record, dict) or set(record) != allowed_record:
-              raise SystemExit(f"Outbox fields must be exactly {sorted(allowed_record)}")
-          note_id = record.get("note_id")
-          text = record.get("text")
-          site_url = record.get("url")
-          image_url = record.get("image")
-          if record.get("approved") is not True:
-              raise SystemExit("Outbox record lacks a recorded publication authorization")
-          if not isinstance(note_id, str) or not re.fullmatch(r"RN-\d{4}-\d{2}-\d{2}", note_id):
-              raise SystemExit("Invalid note_id")
-          if record_path != f"linkedin-outbox/{note_id}.json":
-              raise SystemExit("Outbox filename and note_id differ")
-          if site_url != f"{SITE_PREFIX}/{note_id}":
-              raise SystemExit("The LinkedIn URL is not the stable ClaritasZ website URL")
-          if not isinstance(text, str) or not 1 <= len(text) <= 3000:
-              raise SystemExit("LinkedIn text must fit within 3,000 characters")
-          lines = text.strip().splitlines()
-          if len(lines) < 5 or not all(line.strip() for line in lines[:2]) or lines[2].strip() or lines[-1] != site_url:
-              raise SystemExit("Expected a two-line opener, blank line and final website URL")
-          word_count = len(" ".join(lines[:-1]).split())
-          if not 400 <= word_count <= 600:
-              raise SystemExit("Expected 400–600 words excluding the final URL")
-          if not isinstance(image_url, str):
-              raise SystemExit("Image URL is missing")
-
-          image_pattern = re.escape(RAW_PREFIX) + r"/(ClaritasZ_(RN-\d{4}-\d{2}-\d{2})_[A-Za-z0-9_]+)\.png"
-          image_match = re.fullmatch(image_pattern, image_url)
-          if not image_match or image_match.group(2) != note_id:
-              raise SystemExit("Image must be the approved raw GitHub PNG for this Note")
-          stem = image_match.group(1)
-          json_url = f"{RAW_PREFIX}/{stem}.json"
-          pdf_url = f"{RAW_PREFIX}/{stem}.pdf"
-          index_url = f"{RAW_PREFIX}/index.json"
-
-          _, metadata_body = fetch_public(json_url, "Per-note metadata")
-          _, pdf_body = fetch_public(pdf_url, "Research Note PDF")
-          _, png_body = fetch_public(image_url, "Research Note LinkedIn image")
-          _, index_body = fetch_public(index_url, "Research Note register")
-          fetch_public(site_url, "Stable Research Note webpage")
-
-          metadata = decode_json(metadata_body, "Per-note metadata")
-          register = decode_json(index_body, "Research Note register")
-          required = {"note_id", "date", "title", "file", "description_en", "description_nl"}
-          allowed = required | {"keywords", "topics"}
-          if not isinstance(metadata, dict) or not required.issubset(metadata) or not set(metadata).issubset(allowed):
-              raise SystemExit("Per-note metadata does not follow interface 00.002 or 00.003")
-          if metadata["note_id"] != note_id or metadata["date"] != note_id[3:]:
-              raise SystemExit("Metadata note_id/date mismatch")
-          if metadata["file"] != f"{stem}.pdf":
-              raise SystemExit("Metadata PDF filename mismatch")
-          if not isinstance(metadata["title"], str) or not metadata["title"].strip():
-              raise SystemExit("Metadata title is empty")
-          for field in ("description_en", "description_nl"):
-              if not isinstance(metadata[field], str):
-                  raise SystemExit(f"Metadata field {field} must be a string")
-          label_fields = {"keywords", "topics"} & metadata.keys()
-          if len(label_fields) > 1:
-              raise SystemExit("Use topics or legacy keywords, not both")
-          for field in label_fields:
-              labels = metadata[field]
-              if not isinstance(labels, list) or not all(isinstance(item, str) and item.strip() for item in labels):
-                  raise SystemExit(f"Metadata {field} must be a list of non-empty strings")
-
-          notes = register.get("notes") if isinstance(register, dict) else None
-          if not isinstance(notes, list):
-              raise SystemExit("research-notes/index.json has no notes array")
-          matches = [item for item in notes if isinstance(item, dict) and item.get("note_id") == note_id]
-          if len(matches) != 1:
-              raise SystemExit("Register must contain exactly one entry for the Note")
-          expected_index_item = {field: metadata[field] for field in required}
-          if "topics" in metadata:
-              expected_index_item["topics"] = metadata["topics"]
-          if matches[0] != expected_index_item:
-              raise SystemExit("Register entry and immutable per-note metadata differ")
-
-          if not pdf_body.startswith(b"%PDF-"):
-              raise SystemExit("Published PDF has no valid PDF header")
-          if len(png_body) < 24 or png_body[:8] != b"\x89PNG\r\n\x1a\n":
-              raise SystemExit("Published image has no valid PNG header")
-          width, height = struct.unpack(">II", png_body[16:24])
-          if (width, height) != (1200, 627):
-              raise SystemExit(f"LinkedIn image must be 1200x627, found {width}x{height}")
+              record_path = f"linkedin-outbox/{publication_id}.json"
+              print(f"Recovery requested for {publication_id}; using the original publication record.")
+          record = read_record(record_path)
+          legacy = re.fullmatch(r"linkedin-outbox/RN-\d{4}-\d{2}-\d{2}\.json", record_path) is not None
+          mode = "shareNow"
+          png_body = None
+          if legacy:
+              allowed_record = {"approved", "note_id", "url", "text", "image"}
+              if not isinstance(record, dict) or set(record) != allowed_record:
+                  raise SystemExit(f"Outbox fields must be exactly {sorted(allowed_record)}")
+              note_id = record.get("note_id")
+              text = record.get("text")
+              site_url = record.get("url")
+              image_url = record.get("image")
+              if record.get("approved") is not True:
+                  raise SystemExit("Outbox record lacks a recorded publication authorization")
+              if not isinstance(note_id, str) or not re.fullmatch(r"RN-\d{4}-\d{2}-\d{2}", note_id):
+                  raise SystemExit("Invalid note_id")
+              if record_path != f"linkedin-outbox/{note_id}.json":
+                  raise SystemExit("Outbox filename and note_id differ")
+              if site_url != f"{SITE_PREFIX}/{note_id}":
+                  raise SystemExit("The LinkedIn URL is not the stable ClaritasZ website URL")
+              if not isinstance(text, str) or not 1 <= len(text) <= 3000:
+                  raise SystemExit("LinkedIn text must fit within 3,000 characters")
+              lines = text.strip().splitlines()
+              if len(lines) < 5 or not all(line.strip() for line in lines[:2]) or lines[2].strip() or lines[-1] != site_url:
+                  raise SystemExit("Expected a two-line opener, blank line and final website URL")
+              word_count = len(" ".join(lines[:-1]).split())
+              if not 400 <= word_count <= 600:
+                  raise SystemExit("Expected 400–600 words excluding the final URL")
+              if not isinstance(image_url, str):
+                  raise SystemExit("Image URL is missing")
+              
+              image_pattern = re.escape(RAW_PREFIX) + r"/(ClaritasZ_(RN-\d{4}-\d{2}-\d{2})_[A-Za-z0-9_]+)\.png"
+              image_match = re.fullmatch(image_pattern, image_url)
+              if not image_match or image_match.group(2) != note_id:
+                  raise SystemExit("Image must be the approved raw GitHub PNG for this Note")
+              stem = image_match.group(1)
+              json_url = f"{RAW_PREFIX}/{stem}.json"
+              pdf_url = f"{RAW_PREFIX}/{stem}.pdf"
+              index_url = f"{RAW_PREFIX}/index.json"
+              
+              _, metadata_body = fetch_public(json_url, "Per-note metadata")
+              _, pdf_body = fetch_public(pdf_url, "Research Note PDF")
+              _, png_body = fetch_public(image_url, "Research Note LinkedIn image")
+              _, index_body = fetch_public(index_url, "Research Note register")
+              fetch_public(site_url, "Stable Research Note webpage")
+              
+              metadata = decode_json(metadata_body, "Per-note metadata")
+              register = decode_json(index_body, "Research Note register")
+              required = {"note_id", "date", "title", "file", "description_en", "description_nl"}
+              allowed = required | {"keywords", "topics"}
+              if not isinstance(metadata, dict) or not required.issubset(metadata) or not set(metadata).issubset(allowed):
+                  raise SystemExit("Per-note metadata does not follow interface 00.002 or 00.003")
+              if metadata["note_id"] != note_id or metadata["date"] != note_id[3:]:
+                  raise SystemExit("Metadata note_id/date mismatch")
+              if metadata["file"] != f"{stem}.pdf":
+                  raise SystemExit("Metadata PDF filename mismatch")
+              if not isinstance(metadata["title"], str) or not metadata["title"].strip():
+                  raise SystemExit("Metadata title is empty")
+              for field in ("description_en", "description_nl"):
+                  if not isinstance(metadata[field], str):
+                      raise SystemExit(f"Metadata field {field} must be a string")
+              label_fields = {"keywords", "topics"} & metadata.keys()
+              if len(label_fields) > 1:
+                  raise SystemExit("Use topics or legacy keywords, not both")
+              for field in label_fields:
+                  labels = metadata[field]
+                  if not isinstance(labels, list) or not all(isinstance(item, str) and item.strip() for item in labels):
+                      raise SystemExit(f"Metadata {field} must be a list of non-empty strings")
+              
+              notes = register.get("notes") if isinstance(register, dict) else None
+              if not isinstance(notes, list):
+                  raise SystemExit("research-notes/index.json has no notes array")
+              matches = [item for item in notes if isinstance(item, dict) and item.get("note_id") == note_id]
+              if len(matches) != 1:
+                  raise SystemExit("Register must contain exactly one entry for the Note")
+              expected_index_item = {field: metadata[field] for field in required}
+              if "topics" in metadata:
+                  expected_index_item["topics"] = metadata["topics"]
+              if matches[0] != expected_index_item:
+                  raise SystemExit("Register entry and immutable per-note metadata differ")
+              
+              if not pdf_body.startswith(b"%PDF-"):
+                  raise SystemExit("Published PDF has no valid PDF header")
+              if len(png_body) < 24 or png_body[:8] != b"\x89PNG\r\n\x1a\n":
+                  raise SystemExit("Published image has no valid PNG header")
+              width, height = struct.unpack(">II", png_body[16:24])
+              if (width, height) != (1200, 627):
+                  raise SystemExit(f"LinkedIn image must be 1200x627, found {width}x{height}")
+          else:
+              # Each non-Research Note needs its own explicit authorization.
+              required = {"approved", "publication_id", "title", "url", "text"}
+              allowed = required | {"image", "mode", "description"}
+              if not isinstance(record, dict) or not required.issubset(record) or not set(record).issubset(allowed):
+                  raise SystemExit("Invalid ad-hoc publication record fields")
+              if record["approved"] is not True:
+                  raise SystemExit("Ad-hoc publication lacks recorded owner authorization")
+              note_id = record["publication_id"]
+              match = re.fullmatch(r"PUB-(essays|papers|prompts)-([A-Za-z0-9][A-Za-z0-9_.-]*)", note_id) if isinstance(note_id, str) else None
+              if not match or record_path != f"linkedin-outbox/{note_id}.json":
+                  raise SystemExit("Invalid publication_id or mismatched outbox filename")
+              kind, stem = match.groups()
+              if ".." in stem or stem.endswith("."):
+                  raise SystemExit("Invalid publication identifier")
+              title = record["title"]
+              text = record["text"]
+              site_url = record["url"]
+              mode = record.get("mode", "addToQueue")
+              if mode not in ("addToQueue", "shareNow"):
+                  raise SystemExit("Invalid scheduling mode")
+              if not isinstance(title, str) or not title.strip() or len(title) > 200:
+                  raise SystemExit("Invalid publication title")
+              if not isinstance(text, str) or not 1 <= len(text.strip()) <= 3000 or not text.strip():
+                  raise SystemExit("LinkedIn text must fit within 3,000 characters")
+              if re.search(r"(?<![\w.+-])@[\w]", text):
+                  raise SystemExit("Unverified @mention: use a plain name unless a verified annotation is supported")
+              raw_prefix = f"https://raw.githubusercontent.com/ClaritasZ/Publications/main/{kind}"
+              site_prefix = f"https://publications.claritasz.com/{kind}"
+              if kind in {"essays", "papers"}:
+                  expected_url = f"{site_prefix}/{stem}"
+                  _, index_body = fetch_public(f"{raw_prefix}/index.json", "Publication register")
+                  register = decode_json(index_body, "Publication register")
+                  entries = register.get(kind) if isinstance(register, dict) else None
+                  if not isinstance(entries, list):
+                      raise SystemExit("Publication register is invalid")
+                  matches = [item for item in entries if isinstance(item, dict) and item.get("file") == f"{stem}.pdf"]
+                  if len(matches) != 1 or matches[0].get("title") != title:
+                      raise SystemExit("Publication file/title not uniquely registered")
+                  metadata = matches[0]
+                  _, pdf_body = fetch_public(f"{raw_prefix}/{stem}.pdf", "Publication PDF")
+                  if not pdf_body.startswith(b"%PDF-"):
+                      raise SystemExit("Published PDF has no valid PDF header")
+              else:
+                  # Prompts are distributed from the static site as ZIP archives.
+                  expected_url = f"{site_prefix}/{stem}.zip"
+                  _, zip_body = fetch_public(f"{raw_prefix}/{stem}.zip", "Published prompt archive")
+                  if not zip_body.startswith(b"PK\x03\x04"):
+                      raise SystemExit("Published prompt archive has no valid ZIP header")
+                  metadata = {"title": title}
+              if site_url != expected_url or site_url not in text.split():
+                  raise SystemExit("LinkedIn text must contain the exact stable publication URL")
+              _, page_body = fetch_public(site_url, "Stable publication webpage or archive")
+              if kind == "prompts" and not page_body.startswith(b"PK\x03\x04"):
+                  raise SystemExit("Live prompt link did not return a ZIP archive")
+              description = record.get("description", metadata.get("description_en", ""))
+              if not isinstance(description, str):
+                  raise SystemExit("Description must be a string")
+              metadata = {"title": title, "description_en": description}
+              image_url = record.get("image")
+              if image_url is not None:
+                  if image_url != f"{raw_prefix}/{stem}.png":
+                      raise SystemExit("Image must be the corresponding publication PNG")
+                  _, png_body = fetch_public(image_url, "Publication LinkedIn image")
+                  if len(png_body) < 24 or png_body[:8] != b"\x89PNG\r\n\x1a\n":
+                      raise SystemExit("Published image has no valid PNG header")
+                  width, height = struct.unpack(">II", png_body[16:24])
+                  if (width, height) != (1200, 627):
+                      raise SystemExit(f"LinkedIn image must be 1200x627, found {width}x{height}")
 
           print("Public package validated; checking existing Buffer posts.")
           cursor = None
@@ -270,7 +353,7 @@ jobs:
               )["posts"]
               existing = [edge["node"] for edge in recent["edges"]]
               if any(note_id in (post.get("text") or "") or site_url in (post.get("text") or "") for post in existing):
-                  raise SystemExit("A Buffer post for this Research Note already exists; refusing a duplicate")
+                  raise SystemExit("A Buffer post for this publication already exists; refusing a duplicate")
               if not recent["pageInfo"]["hasNextPage"]:
                   break
               cursor = recent["pageInfo"]["endCursor"]
@@ -278,47 +361,52 @@ jobs:
                   raise SystemExit("Unable to complete the Buffer duplicate check")
           else:
               raise SystemExit("Buffer duplicate check exceeded its page limit")
-          print("Buffer duplicate check passed; uploading the thumbnail.")
-
-          upload_status, _, upload_body = request(
-              f"{UPLOADS}/uploads/url",
-              method="POST",
-              headers={
-                  "Authorization": f"Bearer {TOKEN}",
-                  "Content-Type": "application/json",
-                  "Prefer": "wait=60",
-              },
-              body=json.dumps({
-                  "url": image_url,
-                  "metadata": {
-                      "name": f"{stem}.png",
-                      "organizationId": org_id,
+          asset_id = None
+          if png_body is not None:
+              print("Buffer duplicate check passed; uploading the thumbnail.")
+              
+              upload_status, _, upload_body = request(
+                  f"{UPLOADS}/uploads/url",
+                  method="POST",
+                  headers={
+                      "Authorization": f"Bearer {TOKEN}",
+                      "Content-Type": "application/json",
+                      "Prefer": "wait=60",
                   },
-              }).encode("utf-8"),
-          )
-          upload = decode_json(upload_body, "Buffer asset upload")
-          if upload_status not in (200, 202) or not upload.get("id"):
-              raise SystemExit(f"Buffer image upload failed ({upload_status}): {upload}")
-          asset_id = upload["id"]
-          asset_status = str(upload.get("status", "")).lower()
-          for _ in range(20):
-              if asset_status == "ready":
-                  break
-              if asset_status in ("failed", "error"):
-                  raise SystemExit(f"Buffer image processing failed: {upload}")
-              time.sleep(3)
-              asset_data = graphql(
-                  "query { assets(input: { organizationId: " + literal(org_id) +
-                  ", ids: [" + literal(asset_id) + "]) { id status type } }"
+                  body=json.dumps({
+                      "url": image_url,
+                      "metadata": {
+                          "name": f"{stem}.png",
+                          "organizationId": org_id,
+                      },
+                  }).encode("utf-8"),
               )
-              assets = asset_data.get("assets") or []
-              if not assets:
-                  raise SystemExit("Uploaded Buffer asset could not be found")
-              asset_status = str(assets[0].get("status", "")).lower()
-          if asset_status != "ready":
-              raise SystemExit("Buffer image did not become ready in time; no post created")
+              upload = decode_json(upload_body, "Buffer asset upload")
+              if upload_status not in (200, 202) or not upload.get("id"):
+                  raise SystemExit(f"Buffer image upload failed ({upload_status}): {upload}")
+              asset_id = upload["id"]
+              asset_status = str(upload.get("status", "")).lower()
+              for _ in range(20):
+                  if asset_status == "ready":
+                      break
+                  if asset_status in ("failed", "error"):
+                      raise SystemExit(f"Buffer image processing failed: {upload}")
+                  time.sleep(3)
+                  asset_data = graphql(
+                      "query { assets(input: { organizationId: " + literal(org_id) +
+                      ", ids: [" + literal(asset_id) + "]) { id status type } }"
+                  )
+                  assets = asset_data.get("assets") or []
+                  if not assets:
+                      raise SystemExit("Uploaded Buffer asset could not be found")
+                  asset_status = str(assets[0].get("status", "")).lower()
+              if asset_status != "ready":
+                  raise SystemExit("Buffer image did not become ready in time; no post created")
+              
+              print("Buffer thumbnail ready; creating the LinkedIn post.")
+          else:
+              print("Buffer duplicate check passed; creating a link post without a custom thumbnail.")
 
-          print("Buffer thumbnail ready; creating the LinkedIn post.")
           mutation = """mutation CreatePublication($input: CreatePostInput!) {
               createPost(input: $input) {
                   __typename
@@ -330,13 +418,14 @@ jobs:
               "channelId": channel["id"],
               "text": text.strip(),
               "schedulingType": "automatic",
-              "mode": "shareNow",
+              "mode": mode,
               "metadata": {"linkedin": {"linkAttachment": {
                   "url": site_url,
                   "title": metadata["title"],
-                  "thumbnail": {"id": asset_id},
               }}},
           }
+          if asset_id is not None:
+              post_input["metadata"]["linkedin"]["linkAttachment"]["thumbnail"] = {"id": asset_id}
           if metadata["description_en"].strip():
               post_input["metadata"]["linkedin"]["linkAttachment"]["description"] = metadata["description_en"]
           result = graphql(mutation, {"input": post_input})["createPost"]
