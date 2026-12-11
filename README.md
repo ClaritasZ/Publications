@@ -26,7 +26,7 @@ Research notes, papers and essays need no build and no change to `build.py`. Eac
 
 `linkedin-outbox/` is the explicit authorization and delivery queue for the ClaritasZ LinkedIn company page. Publishing a document on the website does **not** by itself authorize a LinkedIn post. The existing daily Research Note automation and its `RN-YYYY-MM-DD.json` contract are unchanged (including its 400–600-word text, approved thumbnail and immediate publication).
 
-For an ad-hoc essay, paper or AI prompt, first publish and verify the corresponding public file/page. Once the owner has approved the LinkedIn text and its publication, add exactly one new immutable JSON record per commit:
+For an ad-hoc essay, paper or AI prompt, first publish and verify the corresponding public file/page. Once the owner has approved the LinkedIn text, its publication and its timing, add exactly one new immutable JSON record per commit:
 
 ```json
 {
@@ -39,7 +39,7 @@ For an ad-hoc essay, paper or AI prompt, first publish and verify the correspond
 }
 ```
 
-Name the record `linkedin-outbox/<publication_id>.json`. Use `PUB-essays-<PDF stem>`, `PUB-papers-<PDF stem>` or `PUB-prompts-<ZIP stem>`, preserving the exact version and filename stem. Essays and papers must be uniquely registered with the matching title; prompts must have a published ZIP. The post must include the exact stable website URL and fit within LinkedIn's 3,000-character limit. The `mode` may be `addToQueue` (default, next Buffer slot) or `shareNow` (immediate). An optional `description` overrides the link-card description. An optional `image` must be the corresponding 1200×627 PNG at the raw GitHub URL in the publication folder; a post without an image uses a link card.
+Name the record `linkedin-outbox/<publication_id>.json`. Use `PUB-essays-<PDF stem>`, `PUB-papers-<PDF stem>` or `PUB-prompts-<ZIP stem>`, preserving the exact version and filename stem. Essays and papers must be uniquely registered with the matching title; prompts must have a published ZIP. The post must include the exact stable website URL and fit within LinkedIn's 3,000-character limit. The owner must explicitly select `mode`: `shareNow` (immediate), `addToQueue` (next Buffer slot), or `customScheduled` (specified date and time). There is no default. For `customScheduled` include `due_at` as an ISO 8601 timestamp with timezone, e.g. `2027-01-15T10:00:00+01:00` for 10:00 Dutch winter time. For other modes omit `due_at`. Ask the owner if the timing has not been specified. An optional `description` overrides the link-card description. An optional `image` must be the corresponding 1200×627 PNG at the raw GitHub URL in the publication folder; a post without an image uses a link card.
 
 Write from the ClaritasZ company perspective. Do not use personal-name hashtags. Use genuine, verified mentions only where the publication channel supports them; the automated ad-hoc contract currently rejects literal @mentions and uses plain names instead. Hashtags can cover topics and organizations.
 
@@ -47,4 +47,6 @@ The workflow verifies the public package, requires exactly one unlocked Claritas
 
 For status verification, add `linkedin-outbox/status/<publication_id>.json` with `{"publication_id":"<publication_id>","post_id":"<Buffer post ID>"}`. For recovery after a confirmed failure without an existing Buffer post, add `linkedin-outbox/retry/<publication_id>-retry1.json` with `{"publication_id":"<publication_id>","retry":true}`; use the next unused retry number for subsequent recovery. Never change the original outbox record. The existing Research Note status and retry contracts continue using `note_id`.
 
-A successful Buffer request is not proof of LinkedIn publication: report the actual returned status (e.g. scheduled or sent).
+For a separately authorized scheduling change to an already scheduled ad-hoc message, add `linkedin-outbox/schedule/<publication_id>-schedule1.json` with `{"approved":true,"publication_id":"<publication_id>","post_id":"<Buffer post ID>","mode":"shareNow"}` (or the explicitly selected other mode, including `due_at` if required). Use the next unused schedule number for subsequent changes. The workflow verifies the company page and publication URL, changes the existing post only, and refuses to create another post or alter an already sent post.
+
+A successful Buffer request is not proof of LinkedIn publication: report the actual returned status (e.g. scheduled or sent) and verified scheduled timestamp when available.
