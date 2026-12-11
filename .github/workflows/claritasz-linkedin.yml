@@ -8,6 +8,7 @@ on:
       - linkedin-outbox/*.json
       - linkedin-outbox/retry/*.json
       - linkedin-outbox/status/*.json
+      - linkedin-outbox/schedule/*.json
       - .github/workflows/claritasz-linkedin.yml
 
 permissions:
@@ -32,6 +33,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import json
+          from datetime import datetime, timezone
           import os
           import re
           import struct
@@ -145,8 +147,81 @@ jobs:
               import base64
               return decode_json(base64.b64decode(info["content"]), path)
 
+          def parse_schedule(record):
+              mode = record.get("mode")
+              if mode not in ("addToQueue", "shareNow", "customScheduled"):
+                  raise SystemExit("Owner must explicitly select a publication scheduling mode")
+              due_at = record.get("due_at")
+              if mode == "customScheduled":
+                  if not isinstance(due_at, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})", due_at):
+                      raise SystemExit("Custom schedule requires an ISO 8601 timestamp with timezone")
+                  try:
+                      due = datetime.fromisoformat(due_at.replace("Z", "+00:00"))
+                  except ValueError:
+                      raise SystemExit("Invalid due_at")
+                  if due <= datetime.now(timezone.utc):
+                      raise SystemExit("Publication timestamp must be in the future")
+                  return mode, due.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+              if "due_at" in record:
+                  raise SystemExit("due_at is allowed only with customScheduled")
+              return mode, None
+
+          schedule_requests = [item for item in changed if re.fullmatch(rf"linkedin-outbox/schedule/{PUB_ID}-schedule[1-9]\d*\.json", item["filename"])]
           status_requests = [item for item in changed if re.fullmatch(rf"linkedin-outbox/status/{ID}\.json", item["filename"])]
           outbox = [item for item in changed if re.fullmatch(rf"linkedin-outbox/(?:{ID}|retry/{ID}-retry[1-9]\d*)\.json", item["filename"])]
+          if schedule_requests:
+              if status_requests or outbox or len(schedule_requests) != 1 or schedule_requests[0]["status"] != "added":
+                  raise SystemExit("Expected one new schedule request and no other actions")
+              schedule_path = schedule_requests[0]["filename"]
+              match = re.fullmatch(rf"linkedin-outbox/schedule/({PUB_ID})-schedule[1-9]\d*\.json", schedule_path)
+              publication_id = match.group(1)
+              check = read_record(schedule_path)
+              required = {"approved", "publication_id", "post_id", "mode"}
+              if not isinstance(check, dict) or not required.issubset(check) or not set(check).issubset(required | {"due_at"}) or check["approved"] is not True or check["publication_id"] != publication_id or not isinstance(check["post_id"], str) or not check["post_id"]:
+                  raise SystemExit("Invalid or unapproved schedule request")
+              mode, due_at = parse_schedule(check)
+              original = read_record(f"linkedin-outbox/{publication_id}.json")
+              if original.get("publication_id") != publication_id or original.get("approved") is not True:
+                  raise SystemExit("Schedule request does not match an approved publication")
+              expected_url = original.get("url")
+              if not isinstance(expected_url, str) or not expected_url.startswith("https://publications.claritasz.com/"):
+                  raise SystemExit("Schedule request lacks a stable ClaritasZ URL")
+              post_id = check["post_id"]
+              query = "query { post(input: { id: " + literal(post_id) + " }) { id channelId text status dueAt } }"
+              post = graphql(query)["post"]
+              if post["channelId"] != channel["id"] or expected_url not in (post.get("text") or ""):
+                  raise SystemExit("Buffer post does not match the requested publication and company page")
+              if post["status"] == "sent":
+                  print(f"Buffer post {post_id} is already sent; no scheduling change made")
+                  raise SystemExit(0)
+              if post["status"] != "scheduled":
+                  raise SystemExit(f"Cannot change the schedule of a post in status {post['status']}")
+              update = {"id": post_id, "mode": mode}
+              if due_at is not None:
+                  update["dueAt"] = due_at
+              mutation = """mutation ReschedulePublication($input: EditPostInput!) {
+                  editPost(input: $input) {
+                      __typename
+                      ... on PostActionSuccess { post { id status dueAt } }
+                      ... on MutationError { message }
+                  }
+              }"""
+              result = graphql(mutation, {"input": update})["editPost"]
+              if result.get("__typename") != "PostActionSuccess" or result["post"]["id"] != post_id:
+                  raise SystemExit(f"Buffer reschedule failed: {result}")
+              post = result["post"]
+              print(f"Rescheduled existing Buffer post {post_id}: {post['status']}, dueAt={post.get('dueAt')}")
+              if mode == "shareNow":
+                  for _ in range(8):
+                      if post["status"] in {"sent", "error"}:
+                          break
+                      time.sleep(3)
+                      post = graphql(query)["post"]
+              print(f"Final observed Buffer status: {post['status']}, dueAt={post.get('dueAt')}")
+              if post["status"] == "error":
+                  raise SystemExit("Buffer reported a LinkedIn delivery error")
+              raise SystemExit(0)
+
           if status_requests:
               if outbox or len(status_requests) != 1 or status_requests[0]["status"] != "added":
                   raise SystemExit("Expected one new status request and no publication request")
@@ -187,6 +262,7 @@ jobs:
           record = read_record(record_path)
           legacy = re.fullmatch(r"linkedin-outbox/RN-\d{4}-\d{2}-\d{2}\.json", record_path) is not None
           mode = "shareNow"
+          due_at = None
           png_body = None
           if legacy:
               allowed_record = {"approved", "note_id", "url", "text", "image"}
@@ -274,8 +350,8 @@ jobs:
                   raise SystemExit(f"LinkedIn image must be 1200x627, found {width}x{height}")
           else:
               # Each non-Research Note needs its own explicit authorization.
-              required = {"approved", "publication_id", "title", "url", "text"}
-              allowed = required | {"image", "mode", "description"}
+              required = {"approved", "publication_id", "title", "url", "text", "mode"}
+              allowed = required | {"image", "due_at", "description"}
               if not isinstance(record, dict) or not required.issubset(record) or not set(record).issubset(allowed):
                   raise SystemExit("Invalid ad-hoc publication record fields")
               if record["approved"] is not True:
@@ -290,9 +366,7 @@ jobs:
               title = record["title"]
               text = record["text"]
               site_url = record["url"]
-              mode = record.get("mode", "addToQueue")
-              if mode not in ("addToQueue", "shareNow"):
-                  raise SystemExit("Invalid scheduling mode")
+              mode, due_at = parse_schedule(record)
               if not isinstance(title, str) or not title.strip() or len(title) > 200:
                   raise SystemExit("Invalid publication title")
               if not isinstance(text, str) or not 1 <= len(text.strip()) <= 3000 or not text.strip():
@@ -410,7 +484,7 @@ jobs:
           mutation = """mutation CreatePublication($input: CreatePostInput!) {
               createPost(input: $input) {
                   __typename
-                  ... on PostActionSuccess { post { id status } }
+                  ... on PostActionSuccess { post { id status dueAt } }
                   ... on MutationError { message }
               }
           }"""
@@ -424,6 +498,8 @@ jobs:
                   "title": metadata["title"],
               }}},
           }
+          if due_at is not None:
+              post_input["dueAt"] = due_at
           if asset_id is not None:
               post_input["metadata"]["linkedin"]["linkAttachment"]["thumbnail"] = {"id": asset_id}
           if metadata["description_en"].strip():
@@ -438,7 +514,7 @@ jobs:
                   break
               time.sleep(3)
               post = graphql("query { post(input: { id: " + literal(post["id"]) + " }) { id status } }")["post"]
-          print(f"Final observed Buffer status: {post['status']}")
+          print(f"Final observed Buffer status: {post['status']}, dueAt={post.get('dueAt')}")
           if post["status"] == "error":
               raise SystemExit("Buffer reported a LinkedIn delivery error")
           PY
