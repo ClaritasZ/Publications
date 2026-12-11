@@ -1,0 +1,13 @@
+{
+  "note_id": "RN-2026-12-11",
+  "date": "2026-12-11",
+  "title": "When Is a Smaller Model Enough?",
+  "description_en": "A worked service-desk example shows how to choose an AI model route from task evidence, operating limits and the cost of exceptions.",
+  "description_nl": "Een uitgewerkt servicedeskvoorbeeld laat zien hoe je een AI-model kiest op basis van praktijkbewijs, gebruiksgrenzen en de kosten van uitzonderingen.",
+  "topics": [
+    "AI RightSized",
+    "AI Governance",
+    "Service Architecture"
+  ],
+  "file": "ClaritasZ_RN-2026-12-11_When_Is_a_Smaller_Model_Enough.pdf"
+}
