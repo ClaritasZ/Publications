@@ -1,6 +1,19 @@
 {
   "notes": [
     {
+      "note_id": "RN-2026-12-12",
+      "date": "2026-12-12",
+      "title": "When Is Capacity Really Available?",
+      "description_en": "A worked batch-processing example shows how platform and service teams can distinguish quota, usable capacity and evidence for a delivery commitment.",
+      "description_nl": "Een uitgewerkt batchvoorbeeld laat zien hoe platform- en serviceteams onderscheid maken tussen quota, bruikbare capaciteit en bewijs voor een oplevertoezegging.",
+      "topics": [
+        "Service Architecture",
+        "Cloud Infrastructure",
+        "Capacity Management"
+      ],
+      "file": "ClaritasZ_RN-2026-12-12_When_Is_Capacity_Really_Available.pdf"
+    },
+    {
       "note_id": "RN-2026-12-11",
       "date": "2026-12-11",
       "title": "When Is a Smaller Model Enough?",
