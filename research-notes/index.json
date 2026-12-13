@@ -1,6 +1,20 @@
 {
   "notes": [
     {
+      "note_id": "RN-2026-12-13",
+      "date": "2026-12-13",
+      "title": "Who Can Change a Running Service?",
+      "description_en": "An infrastructure change exercise shows how service owners can test the authority, independence and handback of a fallback route.",
+      "description_nl": "Een uitgewerkte infrastructuuroefening laat zien hoe service-eigenaren het mandaat, de onafhankelijkheid en de overdracht van een uitwijkroute kunnen toetsen.",
+      "topics": [
+        "Service Architecture",
+        "Cloud Infrastructure",
+        "Operational Resilience",
+        "Change Governance"
+      ],
+      "file": "ClaritasZ_RN-2026-12-13_Who_Can_Change_a_Running_Service.pdf"
+    },
+    {
       "note_id": "RN-2026-12-12",
       "date": "2026-12-12",
       "title": "When Is Capacity Really Available?",
