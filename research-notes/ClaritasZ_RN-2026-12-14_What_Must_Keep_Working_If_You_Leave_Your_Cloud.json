@@ -1,0 +1,14 @@
+{
+  "note_id": "RN-2026-12-14",
+  "date": "2026-12-14",
+  "title": "What Must Keep Working If You Leave Your Cloud?",
+  "description_en": "The EU’s cloud gatekeeper decisions reopen a question for boards: which critical services must keep working, and what evidence justifies paying for a tested exit route?",
+  "description_nl": "De Europese aanwijzing van cloudpoortwachters stelt directies voor een vraag: welke kritieke diensten moeten bij vertrek blijven werken, en wanneer loont een getoetste uitwijkroute?",
+  "topics": [
+    "Digital Sovereignty",
+    "Cloud Infrastructure",
+    "Operational Resilience",
+    "Service Architecture"
+  ],
+  "file": "ClaritasZ_RN-2026-12-14_What_Must_Keep_Working_If_You_Leave_Your_Cloud.pdf"
+}
