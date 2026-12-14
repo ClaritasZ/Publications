@@ -5,7 +5,8 @@ Essays each have a register in this repository (research-notes/index.json,
 papers/index.json, essays/index.json) and assets/publications.js reads those
 registers in the visitor's browser. A new publication therefore needs no build
 and no change here. netlify.toml skips builds for pushes that only touch the
-publication folders, topics.json, linkedin-outbox/ or .github/.
+publication folders, topics.json, topic-translations.json, tools/,
+linkedin-outbox/ or .github/.
 
 Netlify runs this script when the frame changes; nothing it writes (nl/, en/,
 note/) is committed. Standard library only.
@@ -44,9 +45,8 @@ TEXT = {
 
 STYLE = """
 <style>
-  .topics { display: flex; flex-wrap: wrap; gap: .5rem; }
-  .topic { padding: .25rem .75rem; border: 1px solid currentColor; border-radius: 1rem; text-decoration: none; }
-  .topic.active { background: #004225; color: #fff; border-color: #004225; }
+  .topic-label { margin-right: .5rem; font-weight: 600; }
+  .topic-menu { font: inherit; padding: .35rem .5rem; border: 1px solid #004225; border-radius: .25rem; max-width: 100%; }
   .more { margin-top: 1rem; }
   .note-actions { margin: 0 0 1.5rem; }
   .note-frame { width: 100%; height: 85vh; border: 0; box-shadow: 0 1px 6px rgba(0,0,0,.18); background: #fff; }
