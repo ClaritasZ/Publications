@@ -138,14 +138,16 @@ def page(lang, path, title, lead, main, back):
 """
 
 
-def dynamic(kind, lang):
-    """The part assets/publications.js fills in: topic bar and publications."""
+def dynamic(kind, lang, *after):
+    """The part assets/publications.js fills in: topic bar and publications.
+    Anything in `after` stays inside the page block, below the publications."""
     t = TEXT[lang]
+    extra = "".join("\n" + part for part in after)
     return (f'<div data-page="{kind}">\n'
             f'  <section class="section"><div class="wrap" data-topics></div></section>\n'
             f'  <div data-overview>\n'
             f'    <section class="section"><div class="wrap"><p class="note-message">{e(t["loading"])}</p></div></section>\n'
-            f'  </div>\n'
+            f'  </div>{extra}\n'
             f'</div>')
 
 
@@ -154,7 +156,8 @@ def index_page(lang):
     prompts = section(t["prompts"], tiles([tile("/prompts/provenance-framework-v1.0.zip", "Provenance Framework",
                                                 t["prompt_provenance"], "ZIP · 1.0")]), "prompts")
     archive = section(t["archive"], f'      <p><a href="/{lang}/archive/">{e(t["archive_lead"])}</a></p>', "archive")
-    main = "\n".join([dynamic("overview", lang), prompts, archive])
+    notes = '<div data-notes></div>'  # research notes, filled in by the script
+    main = "\n".join([dynamic("overview", lang, prompts, notes), archive])
     return page(lang, "", t["title"], t["lead"], main, back=f"{BRAND}/{lang}/")
 
 

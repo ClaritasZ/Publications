@@ -278,9 +278,11 @@
     var topic = new URLSearchParams(location.search).get("topic");
     var bar = root.querySelector("[data-topics]");
     var main = root.querySelector("[data-overview]");
+    var notesBox = root.querySelector("[data-notes]") || main;   /* below AI prompts */
     loadAll().then(function (items) {
       topicBar(bar, items, lang, t, topic, "/" + lang + "/");
       main.textContent = "";
+      if (notesBox !== main) notesBox.textContent = "";
       if (topic) {
         var hits = byTopic(items, topic);
         var label = hits.length ? hits[0].topics.filter(function (x) { return topicKey(x) === topicKey(topic); })[0] : topic;
@@ -311,11 +313,11 @@
         p.appendChild(a);
         notes.appendChild(p);
       }
-      main.appendChild(section("Research Notes", notes, "research-notes"));
       [["papers", "Papers"], ["essays", "Essays"]].forEach(function (k) {
         var list = items.filter(function (it) { return it.kind === k[0]; }).sort(newestFirst);
         if (list.length) main.appendChild(section(k[1], tiles(list, lang, t), k[0]));
       });
+      notesBox.appendChild(section("Research Notes", notes, "research-notes"));
     }).catch(function () { bar.textContent = ""; message(main, t.unavailable); });
   }
 
