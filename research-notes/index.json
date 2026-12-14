@@ -12,7 +12,9 @@
         "Operational Resilience",
         "Service Architecture"
       ],
-      "file": "ClaritasZ_RN-2026-12-14_What_Must_Keep_Working_If_You_Leave_Your_Cloud.pdf"
+      "file": "ClaritasZ_RN-2026-12-14_What_Must_Keep_Working_If_You_Leave_Your_Cloud.pdf",
+      "work_id": "W-20261214T105301082Z-8RXB74",
+      "lang": "en"
     },
     {
       "note_id": "RN-2026-12-13",
@@ -26,7 +28,9 @@
         "Operational Resilience",
         "Change Governance"
       ],
-      "file": "ClaritasZ_RN-2026-12-13_Who_Can_Change_a_Running_Service.pdf"
+      "file": "ClaritasZ_RN-2026-12-13_Who_Can_Change_a_Running_Service.pdf",
+      "work_id": "W-20261214T105301083Z-0J33DZ",
+      "lang": "en"
     },
     {
       "note_id": "RN-2026-12-12",
@@ -39,7 +43,9 @@
         "Cloud Infrastructure",
         "Capacity Management"
       ],
-      "file": "ClaritasZ_RN-2026-12-12_When_Is_Capacity_Really_Available.pdf"
+      "file": "ClaritasZ_RN-2026-12-12_When_Is_Capacity_Really_Available.pdf",
+      "work_id": "W-20261214T105301085Z-MB714F",
+      "lang": "en"
     },
     {
       "note_id": "RN-2026-12-11",
@@ -52,7 +58,9 @@
         "AI Governance",
         "Service Architecture"
       ],
-      "file": "ClaritasZ_RN-2026-12-11_When_Is_a_Smaller_Model_Enough.pdf"
+      "file": "ClaritasZ_RN-2026-12-11_When_Is_a_Smaller_Model_Enough.pdf",
+      "work_id": "W-20261214T105301086Z-3W1W71",
+      "lang": "en"
     },
     {
       "note_id": "RN-2026-12-10",
@@ -60,7 +68,9 @@
       "title": "What Does a Green Dashboard Prove?",
       "file": "ClaritasZ_RN-2026-12-10_What_Does_a_Green_Dashboard_Prove.pdf",
       "description_en": "A claims example shows how to verify whether customers can submit and retrieve a claim when the component health checks are green.",
-      "description_nl": "Een claimvoorbeeld laat zien hoe je toetst of klanten een claim kunnen indienen en terugvinden wanneer de technische controles op groen staan."
+      "description_nl": "Een claimvoorbeeld laat zien hoe je toetst of klanten een claim kunnen indienen en terugvinden wanneer de technische controles op groen staan.",
+      "work_id": "W-20261214T105301088Z-437ZR2",
+      "lang": "en"
     }
   ]
 }

@@ -6,7 +6,9 @@
       "file": "ClaritasZ_Ambiguity_Is_the_Attack_Surface_v1_0.pdf",
       "description_en": "A reflection or argument, developing a single thought.",
       "description_nl": "Een reflectie of betoog, dat één gedachte uitwerkt.",
-      "topics": []
+      "topics": [],
+      "work_id": "W-20261214T105301093Z-VX81TJ",
+      "lang": "en"
     },
     {
       "date": "2026-10-04",
@@ -14,7 +16,9 @@
       "file": "ClaritasZ_Any_Direction_Will_Do_v1_0.pdf",
       "description_en": "Why test design determines what agentic AI testing can show, and what risks it creates.",
       "description_nl": "Waarom goed testontwerp bepaalt wat agentic AI-tests aantonen en welke risico’s ze scheppen.",
-      "topics": []
+      "topics": [],
+      "work_id": "W-20261214T105301094Z-981F39",
+      "lang": "en"
     },
     {
       "date": "2026-10-13",
@@ -22,7 +26,9 @@
       "file": "ClaritasZ_The_Nihilist_Who_Cannot_Escape_Morality.pdf",
       "description_en": "",
       "description_nl": "",
-      "topics": []
+      "topics": [],
+      "work_id": "W-20261214T105301095Z-G1MVQ4",
+      "lang": "en"
     },
     {
       "date": "2026-12-11",
@@ -32,11 +38,13 @@
       "description_nl": "Een beschouwing over kenniswerk, productiviteit, vertrouwen en de verdeling van waarde in het AI-tijdperk.",
       "topics": [
         "AI",
-        "Kenniswerk",
-        "Productiviteit",
-        "Waardecreatie",
-        "Leiderschap"
-      ]
+        "Knowledge Work",
+        "Productivity",
+        "Value Creation",
+        "Leadership"
+      ],
+      "work_id": "W-20261214T105301096Z-7G1F0P",
+      "lang": "nl"
     },
     {
       "date": "2026-12-11",
@@ -50,7 +58,9 @@
         "Work-Life Balance",
         "Value Creation",
         "Leadership"
-      ]
+      ],
+      "work_id": "W-20261214T105301098Z-2C380N",
+      "lang": "en"
     }
   ]
 }
