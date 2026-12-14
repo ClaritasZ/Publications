@@ -1,0 +1,36 @@
+name: Validate publication source
+
+on:
+  push:
+    paths:
+      - research-notes/**
+      - papers/**
+      - essays/**
+      - topic-translations.json
+      - tools/validate_publications.py
+      - tools/test_validate_publications.py
+      - .github/workflows/validate-publications.yml
+  pull_request:
+    paths:
+      - research-notes/**
+      - papers/**
+      - essays/**
+      - topic-translations.json
+      - tools/validate_publications.py
+      - tools/test_validate_publications.py
+      - .github/workflows/validate-publications.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test validator
+        run: python3 -m unittest tools/test_validate_publications.py
+      - name: Validate publication source
+        run: python3 tools/validate_publications.py
