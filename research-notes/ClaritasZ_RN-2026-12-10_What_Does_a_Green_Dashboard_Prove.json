@@ -5,12 +5,12 @@
   "file": "ClaritasZ_RN-2026-12-10_What_Does_a_Green_Dashboard_Prove.pdf",
   "description_en": "A claims example shows how to verify whether customers can submit and retrieve a claim when the component health checks are green.",
   "description_nl": "Een claimvoorbeeld laat zien hoe je toetst of klanten een claim kunnen indienen en terugvinden wanneer de technische controles op groen staan.",
-  "keywords": [
-    "observability",
-    "service health",
-    "customer journey",
-    "synthetic monitoring"
-  ],
   "work_id": "W-20261214T105301088Z-437ZR2",
-  "lang": "en"
+  "lang": "en",
+  "topics": [
+    "Observability",
+    "Service Health",
+    "Customer Journey",
+    "Synthetic Monitoring"
+  ]
 }

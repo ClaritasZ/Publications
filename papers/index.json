@@ -6,7 +6,13 @@
       "file": "the-governance-chain.pdf",
       "description_en": "Source, policy, principle, framework, guideline, measure. How decisions flow through an organisation.",
       "description_nl": "Bron, beleid, principe, kader, richtlijn, maatregel. Hoe besluiten door een organisatie stromen.",
-      "topics": [],
+      "topics": [
+        "Enterprise Architecture",
+        "Architecture Governance",
+        "Traceability",
+        "Decision-Making",
+        "Accountability"
+      ],
       "work_id": "W-20261214T105301089Z-8DRR8F",
       "lang": "en"
     },
@@ -16,7 +22,13 @@
       "file": "explicit-grounds.pdf",
       "description_en": "Architecture practice in complex, changing environments.",
       "description_nl": "Architectuurpraktijk in complexe, veranderende omgevingen.",
-      "topics": [],
+      "topics": [
+        "Agentic AI",
+        "AI Governance",
+        "Decision-Making",
+        "Authority",
+        "Traceability"
+      ],
       "work_id": "W-20261214T105301091Z-P1KBGB",
       "lang": "en"
     },
@@ -26,7 +38,13 @@
       "file": "the-grammar-of-work.pdf",
       "description_en": "A seven object grammar for describing services through explicit relations, owners and agreements.",
       "description_nl": "Een model met zeven objecten voor het beschrijven van diensten via expliciete relaties, eigenaren en afspraken.",
-      "topics": [],
+      "topics": [
+        "Service Architecture",
+        "Operating Model",
+        "Ownership",
+        "Relations",
+        "Accountability"
+      ],
       "work_id": "W-20261214T105301092Z-26MBTB",
       "lang": "en"
     }
