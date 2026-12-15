@@ -1,6 +1,22 @@
 {
   "notes": [
     {
+      "note_id": "RN-2026-12-15",
+      "date": "2026-12-15",
+      "title": "Who Can Stop the Agent?",
+      "description_en": "A release exercise for persistent AI agents shows how to verify that an approval remains valid when the agent acts, and what happens when authority changes.",
+      "description_nl": "Een uitrolproef voor doorlopende AI-agenten laat zien hoe je toetst of een goedkeuring nog geldig is als de agent handelt, en wat er gebeurt als het mandaat wijzigt.",
+      "topics": [
+        "Agentic AI",
+        "AI Governance",
+        "Authority",
+        "Human Responsibility"
+      ],
+      "work_id": "W-20261215T143141834Z-K2ZL5G",
+      "lang": "en",
+      "file": "ClaritasZ_RN-2026-12-15_Who_Can_Stop_the_Agent.pdf"
+    },
+    {
       "note_id": "RN-2026-12-14",
       "date": "2026-12-14",
       "title": "What Must Keep Working If You Leave Your Cloud?",
