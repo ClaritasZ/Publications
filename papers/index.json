@@ -47,6 +47,23 @@
       ],
       "work_id": "W-20261214T105301092Z-26MBTB",
       "lang": "en"
+    },
+    {
+      "date": "2026-12-16",
+      "title": "From Model to Harm: Who Enforces When GPAI Leads to Discrimination?",
+      "file": "from-model-to-harm-00-005.pdf",
+      "description_en": "An AI-based decision can cause harm across several components and organisations. This paper examines how the Dutch and European supervisory framework can connect its separate mandates into an effective route from complaint to investigation and remedy.",
+      "description_nl": "Schade door een AI-besluit kan ontstaan in de samenhang tussen verschillende onderdelen en organisaties. Dit paper onderzoekt hoe het Nederlandse en Europese toezicht de afzonderlijke bevoegdheden kan verbinden tot een werkende route van klacht naar onderzoek en rechtsherstel.",
+      "topics": [
+        "AI Governance",
+        "AI Act",
+        "Discrimination",
+        "Fundamental Rights",
+        "Enforcement",
+        "Accountability"
+      ],
+      "work_id": "W-20261216T050628466Z-H19RCC",
+      "lang": "en"
     }
   ]
 }
