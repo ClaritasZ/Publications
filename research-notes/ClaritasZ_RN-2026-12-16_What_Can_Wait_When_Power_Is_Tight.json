@@ -1,0 +1,17 @@
+{
+  "note_id": "RN-2026-12-16",
+  "date": "2026-12-16",
+  "title": "What Can Wait When Power Is Tight?",
+  "description_en": "An illustrative grid-constrained facility shows how infrastructure and service owners can decide which computing work can move, and which power capacity they still need.",
+  "description_nl": "Een praktijkvoorbeeld laat zien hoe infrastructuur- en service-eigenaren bij netcongestie bepalen welk rekenwerk kan verschuiven en welk elektrisch vermogen nodig blijft.",
+  "topics": [
+    "Cloud Infrastructure",
+    "Capacity Management",
+    "Service Architecture",
+    "Operational Resilience",
+    "Energy Flexibility"
+  ],
+  "work_id": "W-20261216T143723783Z-NR2B2B",
+  "lang": "en",
+  "file": "ClaritasZ_RN-2026-12-16_What_Can_Wait_When_Power_Is_Tight.pdf"
+}
