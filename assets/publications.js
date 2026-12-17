@@ -52,7 +52,7 @@
       notFound: "Deze publicatie bestaat niet.",
       noneRecent: "Geen research notes in de afgelopen 16 dagen.",
       none: "Nog niets gepubliceerd.",
-      download: "PDF downloaden", open: "PDF openen", loading: "Laden…",
+      download: "PDF downloaden", loading: "Laden…",
       topic: "Onderwerp", all: "Alle onderwerpen",
       shown: function (s, t) { return s + " van " + t + " getoond · " + (t - s) + " meer in het archief"; },
       older: "Oudere research notes in het archief",
@@ -66,7 +66,7 @@
       notFound: "This publication does not exist.",
       noneRecent: "No research notes in the last 16 days.",
       none: "Nothing published yet.",
-      download: "Download PDF", open: "Open PDF", loading: "Loading…",
+      download: "Download PDF", loading: "Loading…",
       topic: "Topic", all: "All topics",
       shown: function (s, t) { return s + " of " + t + " shown · " + (t - s) + " more in the archive"; },
       older: "Older research notes in the archive",
@@ -547,12 +547,7 @@
     var bar = el("p", "note-actions");
     var dl = el("a", "", t.download);
     dl.download = it.file;
-    var open = el("a", "", t.open);
-    open.target = "_blank";
-    open.rel = "noopener";
     bar.appendChild(dl);
-    bar.appendChild(document.createTextNode(" · "));
-    bar.appendChild(open);
     LANGS.forEach(function (l) {
       var other = work.versions[l];
       if (!other || other === it) return;
@@ -573,7 +568,6 @@
       .then(function (buf) {
         var url = URL.createObjectURL(new Blob([buf], { type: "application/pdf" }));
         dl.href = url;
-        open.href = url;
         return drawPages(stage, new Uint8Array(buf.slice(0)), it.title).catch(function () {
           stage.textContent = "";
           var frame = el("iframe", "note-frame");
