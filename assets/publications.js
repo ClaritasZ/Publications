@@ -7,7 +7,9 @@
  *   papers/index.json           { "papers": [ ... ] }
  *   essays/index.json           { "essays": [ ... ] }
  * The browser reads them when a visitor opens a page, so a new publication
- * needs no Netlify build and no change to this code.
+ * needs no Netlify build and no change to this code. It reads them through
+ * /bron/, which netlify.toml forwards to the repository, so the page itself
+ * never shows where the files live.
  *
  * A register item is one manifestation (one PDF in one language) of a work.
  * Manifestations of the same work share a work_id. The site shows works: per
@@ -27,7 +29,7 @@
 (function () {
   "use strict";
 
-  var RAW = "https://raw.githubusercontent.com/ClaritasZ/Publications/main/";
+  var RAW = "/bron/";
   var CACHE_KEY = "claritasz-publications-v2";
   var CACHE_MS = 5 * 60 * 1000;
   var RECENT_DAYS = 16;      /* today and the 15 calendar days before it */
@@ -460,9 +462,56 @@
     return { kind: m[1] === "research-notes" ? "notes" : m[1], id: m[2] };
   }
 
-  function isIOS() {
-    return /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  /* The PDF is drawn into the page with pdf.js, page by page, so it reads the
+   * same on a desktop, an iPhone, an Android phone and in the LinkedIn
+   * browser. When pdf.js cannot be loaded the page falls back to an iframe,
+   * which only desktop browsers show. */
+  var PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+  var pdfjsReady = null;
+
+  function loadPdfjs() {
+    if (pdfjsReady) return pdfjsReady;
+    pdfjsReady = new Promise(function (resolve, reject) {
+      if (window.pdfjsLib) return resolve(window.pdfjsLib);
+      var s = document.createElement("script");
+      s.src = PDFJS + "pdf.min.js";
+      s.onload = function () {
+        if (!window.pdfjsLib) return reject(new Error("pdf.js"));
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.js";
+        resolve(window.pdfjsLib);
+      };
+      s.onerror = function () { reject(new Error("pdf.js")); };
+      document.head.appendChild(s);
+    });
+    return pdfjsReady;
+  }
+
+  function drawPages(stage, bytes, title) {
+    return loadPdfjs().then(function (lib) {
+      return lib.getDocument({ data: bytes }).promise;
+    }).then(function (doc) {
+      var box = el("div", "note-pages");
+      box.setAttribute("aria-label", title);
+      stage.textContent = "";
+      stage.appendChild(box);
+      var ratio = Math.min(window.devicePixelRatio || 1, 2);
+      var n = 0;
+      function next() {
+        n += 1;
+        if (n > doc.numPages) return null;
+        return doc.getPage(n).then(function (pg) {
+          var width = box.clientWidth || 800;
+          var base = pg.getViewport({ scale: 1 });
+          var view = pg.getViewport({ scale: (width / base.width) * ratio });
+          var canvas = el("canvas", "note-page");
+          canvas.width = Math.floor(view.width);
+          canvas.height = Math.floor(view.height);
+          box.appendChild(canvas);
+          return pg.render({ canvasContext: canvas.getContext("2d"), viewport: view }).promise;
+        }).then(next);
+      }
+      return next();
+    });
   }
 
   function renderViewer(target) {
@@ -497,10 +546,8 @@
   function showPdf(target, it, t, work) {
     var bar = el("p", "note-actions");
     var dl = el("a", "", t.download);
-    dl.href = it.source;
     dl.download = it.file;
     var open = el("a", "", t.open);
-    open.href = it.source;
     open.target = "_blank";
     open.rel = "noopener";
     bar.appendChild(dl);
@@ -522,17 +569,18 @@
     target.appendChild(bar);
     target.appendChild(stage);
     fetch(it.source)
-      .then(function (r) { if (!r.ok) throw new Error("pdf " + r.status); return r.blob(); })
-      .then(function (blob) {
-        var url = URL.createObjectURL(new Blob([blob], { type: "application/pdf" }));
+      .then(function (r) { if (!r.ok) throw new Error("pdf " + r.status); return r.arrayBuffer(); })
+      .then(function (buf) {
+        var url = URL.createObjectURL(new Blob([buf], { type: "application/pdf" }));
         dl.href = url;
         open.href = url;
-        stage.textContent = "";
-        if (isIOS()) return;
-        var frame = el("iframe", "note-frame");
-        frame.src = url;
-        frame.title = it.title;
-        stage.appendChild(frame);
+        return drawPages(stage, new Uint8Array(buf.slice(0)), it.title).catch(function () {
+          stage.textContent = "";
+          var frame = el("iframe", "note-frame");
+          frame.src = url;
+          frame.title = it.title;
+          stage.appendChild(frame);
+        });
       })
       .catch(function () { message(stage, t.unavailable); });
   }

@@ -9,6 +9,14 @@
   # assets/publications.js, so they need no build and cost no credits.
   ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':(exclude)research-notes' ':(exclude)papers' ':(exclude)essays' ':(exclude)topics.json' ':(exclude)topic-translations.json' ':(exclude)tools' ':(exclude)linkedin-outbox' ':(exclude).github'"
 
+# The page reads registers and PDFs through /bron/. Netlify fetches them from
+# the repository behind the scenes, so visitors never see the GitHub address.
+[[redirects]]
+  from = "/bron/*"
+  to = "https://raw.githubusercontent.com/ClaritasZ/Publications/main/:splat"
+  status = 200
+  force = true
+
 # Every publication has its own address; one page shows them all. Files that
 # exist in the deploy, such as /papers/the-governance-chain.pdf, still win.
 [[redirects]]

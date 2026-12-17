@@ -30,7 +30,7 @@ TEXT = {
         "prompts": "AI prompts",
         "prompt_provenance": "Voor Copilot. Maakt architectuurbesluiten herleidbaar: documentatie en databaseschema. Vrij te gebruiken.",
         "loading": "Laden…", "archive": "Archief",
-        "source": "Bron op GitHub", "back": "Terug",
+        "back": "Terug",
     },
     "en": {
         "locale": "en_GB", "lang_label": "Language",
@@ -39,7 +39,7 @@ TEXT = {
         "prompts": "AI prompts",
         "prompt_provenance": "For Copilot. Makes architecture decisions traceable: documentation and database schema. Free to use.",
         "loading": "Loading…", "archive": "Archive",
-        "source": "Source on GitHub", "back": "Back",
+        "back": "Back",
     },
 }
 
@@ -49,6 +49,8 @@ STYLE = """
   .topic-menu { font: inherit; padding: .35rem .5rem; border: 1px solid #004225; border-radius: .25rem; max-width: 100%; }
   .more { margin-top: 1rem; }
   .note-actions { margin: 0 0 1.5rem; }
+  .note-pages { display: flex; flex-direction: column; gap: 1rem; }
+  .note-page { display: block; width: 100%; height: auto; box-shadow: 0 1px 6px rgba(0,0,0,.18); background: #fff; }
   .note-frame { width: 100%; height: 85vh; border: 0; box-shadow: 0 1px 6px rgba(0,0,0,.18); background: #fff; }
 </style>"""
 
@@ -129,7 +131,6 @@ def page(lang, path, title, lead, main, back):
 <footer>
   <div class="wrap">
     <p><span class="tagline">ClaritasZ</span> · Consistent in design. Powered by logic.</p>
-    <p><a href="https://github.com/ClaritasZ/Publications" target="_blank" rel="noopener">{e(t["source"])}</a></p>
   </div>
 </footer>
 
@@ -208,7 +209,6 @@ def viewer_page():
 <footer>
   <div class="wrap">
     <p><span class="tagline">ClaritasZ</span> · Consistent in design. Powered by logic.</p>
-    <p><a href="https://github.com/ClaritasZ/Publications" target="_blank" rel="noopener">Source on GitHub</a></p>
   </div>
 </footer>
 
