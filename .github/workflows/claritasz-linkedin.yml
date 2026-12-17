@@ -54,16 +54,22 @@ jobs:
           REPO = os.environ.get("REPOSITORY", "ClaritasZ/Publications")
           RAW_PREFIX = "https://raw.githubusercontent.com/ClaritasZ/Publications/main/research-notes"
           SITE_PREFIX = "https://publications.claritasz.com/research-notes"
+          IMAGE_PREFIX = "https://publications.claritasz.com/bron/research-notes"
 
           if not TOKEN:
               raise SystemExit("BUFFER_API_KEY is missing")
 
-          def request(url, method="GET", headers=None, body=None):
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+
+          def request(url, method="GET", headers=None, body=None, allow_redirects=True):
               req = urllib.request.Request(url, data=body, method=method)
               for key, value in (headers or {}).items():
                   req.add_header(key, value)
               try:
-                  with urllib.request.urlopen(req, timeout=60) as response:
+                  opener = urllib.request.urlopen if allow_redirects else urllib.request.build_opener(NoRedirect()).open
+                  with opener(req, timeout=60) as response:
                       return response.status, dict(response.headers), response.read()
               except urllib.error.HTTPError as error:
                   return error.code, dict(error.headers), error.read()
@@ -95,10 +101,10 @@ jobs:
           def literal(value):
               return json.dumps(value, ensure_ascii=False)
 
-          def fetch_public(url, label, attempts=8):
+          def fetch_public(url, label, attempts=8, allow_redirects=True):
               last_status = None
               for attempt in range(attempts):
-                  status, headers, body = request(url)
+                  status, headers, body = request(url, allow_redirects=allow_redirects)
                   last_status = status
                   if status == 200:
                       return headers, body
@@ -143,6 +149,20 @@ jobs:
           RN_ID = r"RN-\d{4}-\d{2}-\d{2}(?:-NL|-EN)?"
           PUB_ID = r"PUB-(?:essays|papers|prompts)-[A-Za-z0-9][A-Za-z0-9_.-]*"
           ID = rf"(?:{RN_ID}|{PUB_ID})"
+
+          def resolve_research_note_image(image_url, note_id, is_retry=False):
+              if not isinstance(image_url, str):
+                  raise SystemExit("Image URL is missing")
+              filename_pattern = rf"/(ClaritasZ_({RN_ID})_[A-Za-z0-9_-]+)\.png"
+              image_match = re.fullmatch(re.escape(IMAGE_PREFIX) + filename_pattern, image_url)
+              if image_match is None and is_retry:
+                  # Immutable historical outbox records may still contain the old internal source URL.
+                  image_match = re.fullmatch(re.escape(RAW_PREFIX) + filename_pattern, image_url)
+              if not image_match or image_match.group(2) != note_id:
+                  raise SystemExit("Image must be the corresponding ClaritasZ website PNG for this Note")
+              stem = image_match.group(1)
+              return stem, f"{IMAGE_PREFIX}/{stem}.png"
+
           def read_record(path):
               info = github_json(f"contents/{path}?ref={AFTER}")
               if info.get("type") != "file" or not info.get("content"):
@@ -252,7 +272,8 @@ jobs:
           if len(outbox) != 1 or outbox[0]["status"] != "added":
               raise SystemExit("Expected exactly one newly added outbox record")
           record_path = outbox[0]["filename"]
-          if record_path.startswith("linkedin-outbox/retry/"):
+          is_retry = record_path.startswith("linkedin-outbox/retry/")
+          if is_retry:
               retry = re.fullmatch(rf"linkedin-outbox/retry/({ID})-retry[1-9]\d*\.json", record_path)
               if retry is None:
                   raise SystemExit("Invalid recovery request path")
@@ -291,19 +312,20 @@ jobs:
               word_count = len(" ".join(lines[:-1]).split())
               if not 400 <= word_count <= 600:
                   raise SystemExit("Expected 400–600 words excluding the final URL")
-              if not isinstance(image_url, str):
-                  raise SystemExit("Image URL is missing")
-              
-              image_pattern = re.escape(RAW_PREFIX) + rf"/(ClaritasZ_({RN_ID})_[A-Za-z0-9_]+)\.png"
-              image_match = re.fullmatch(image_pattern, image_url)
-              if not image_match or image_match.group(2) != note_id:
-                  raise SystemExit("Image must be the approved raw GitHub PNG for this Note")
-              stem = image_match.group(1)
+              stem, image_url = resolve_research_note_image(image_url, note_id, is_retry)
               json_url = f"{RAW_PREFIX}/{stem}.json"
               pdf_url = f"{RAW_PREFIX}/{stem}.pdf"
               _, metadata_body = fetch_public(json_url, "Per-note metadata")
               _, pdf_body = fetch_public(pdf_url, "Research Note PDF")
-              _, png_body = fetch_public(image_url, "Research Note LinkedIn image")
+              image_headers, png_body = fetch_public(
+                  image_url, "Research Note LinkedIn image", allow_redirects=False
+              )
+              content_type = next((value for key, value in image_headers.items() if key.lower() == "content-type"), "")
+              if content_type.split(";", 1)[0].strip().lower() != "image/png":
+                  raise SystemExit("Public Research Note image must return image/png")
+              _, source_png_body = fetch_public(f"{RAW_PREFIX}/{stem}.png", "Internal Research Note image")
+              if png_body != source_png_body:
+                  raise SystemExit("Public Research Note image differs from the internal source")
               fetch_public(site_url, "Stable Research Note webpage")
               
               metadata = decode_json(metadata_body, "Per-note metadata")
