@@ -1,6 +1,22 @@
 {
   "notes": [
     {
+      "note_id": "RN-2026-12-17",
+      "date": "2026-12-17",
+      "title": "Which Customers Are Exposed?",
+      "description_en": "A worked example shows how product and service owners can connect a supplier alert to affected releases, customer services and accountable decisions while the facts are still incomplete.",
+      "description_nl": "Een praktijkvoorbeeld laat zien hoe product- en diensteigenaren een leveranciersmelding koppelen aan getroffen releases, klantdiensten en bevoegde besluitvormers terwijl de feiten nog onvolledig zijn.",
+      "topics": [
+        "Cybersecurity",
+        "Operational Resilience",
+        "Architecture Governance",
+        "Traceability"
+      ],
+      "work_id": "W-20261217T143316363Z-SX6XPN",
+      "lang": "en",
+      "file": "ClaritasZ_RN-2026-12-17_Which_Customers_Are_Exposed.pdf"
+    },
+    {
       "note_id": "RN-2026-12-16",
       "date": "2026-12-16",
       "title": "What Can Wait When Power Is Tight?",
