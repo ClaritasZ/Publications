@@ -1,6 +1,22 @@
 {
   "notes": [
     {
+      "note_id": "RN-2026-12-18",
+      "date": "2026-12-18",
+      "title": "When Is the Service Back?",
+      "description_en": "A worked example shows how service owners can restore new transactions and reconcile outstanding customer commitments after a cloud disruption.",
+      "description_nl": "Een praktijkvoorbeeld laat zien hoe diensteigenaren na een cloudstoring nieuwe transacties hervatten en openstaande klantverplichtingen afwikkelen.",
+      "topics": [
+        "Operational Resilience",
+        "Cloud Infrastructure",
+        "Service Architecture",
+        "Decision-Making"
+      ],
+      "work_id": "W-20261218T143606436Z-6FF86P",
+      "lang": "en",
+      "file": "ClaritasZ_RN-2026-12-18_When_Is_the_Service_Back.pdf"
+    },
+    {
       "note_id": "RN-2026-12-17",
       "date": "2026-12-17",
       "title": "Which Customers Are Exposed?",
