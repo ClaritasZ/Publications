@@ -1,6 +1,22 @@
 {
   "notes": [
     {
+      "note_id": "RN-2026-12-19",
+      "date": "2026-12-19",
+      "title": "When Can Another Agency Rely on Your Data?",
+      "description_en": "A cross-border licensing example shows how public bodies can reuse registry evidence while keeping the receiving decision, exceptions and accountability explicit.",
+      "description_nl": "Een grensoverschrijdend vergunningvoorbeeld laat zien hoe overheden registerbewijs kunnen hergebruiken en het besluit, de uitzonderingen en de verantwoordelijkheid expliciet houden.",
+      "topics": [
+        "Enterprise Architecture",
+        "Architecture Governance",
+        "Decision-Making",
+        "Service Architecture"
+      ],
+      "work_id": "W-20261219T143318068Z-V403C7",
+      "lang": "en",
+      "file": "ClaritasZ_RN-2026-12-19_When_Can_Another_Agency_Rely_on_Your_Data.pdf"
+    },
+    {
       "note_id": "RN-2026-12-18",
       "date": "2026-12-18",
       "title": "When Is the Service Back?",
