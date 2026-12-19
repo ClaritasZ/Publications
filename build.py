@@ -28,7 +28,7 @@ TEXT = {
         "title": "Publicaties", "lead": "Research notes, papers, essays en AI prompts. Vrij te lezen en te gebruiken.",
         "archive_title": "Archief", "archive_lead": "Alle research notes, papers en essays, per maand.",
         "prompts": "AI prompts",
-        "prompt_provenance": "Voor Copilot. Maakt architectuurbesluiten herleidbaar: documentatie en databaseschema. Vrij te gebruiken.",
+        "prompt_provenance": "Voor Copilot. Maakt architectuurbesluiten herleidbaar: documentatie en databaseschema. CC BY-NC 4.0.",
         "loading": "Laden…", "archive": "Archief",
         "back": "Terug",
     },
@@ -37,7 +37,7 @@ TEXT = {
         "title": "Publications", "lead": "Research notes, papers, essays and AI prompts. Free to read and to use.",
         "archive_title": "Archive", "archive_lead": "All research notes, papers and essays, by month.",
         "prompts": "AI prompts",
-        "prompt_provenance": "For Copilot. Makes architecture decisions traceable: documentation and database schema. Free to use.",
+        "prompt_provenance": "For Copilot. Makes architecture decisions traceable: documentation and database schema. CC BY-NC 4.0.",
         "loading": "Loading…", "archive": "Archive",
         "back": "Back",
     },
@@ -154,8 +154,8 @@ def dynamic(kind, lang, *after):
 
 def index_page(lang):
     t = TEXT[lang]
-    prompts = section(t["prompts"], tiles([tile("/prompts/provenance-framework-v1.0.zip", "Provenance Framework",
-                                                t["prompt_provenance"], "ZIP · 1.0")]), "prompts")
+    prompts = section(t["prompts"], tiles([tile("/prompts/provenance-framework-v1.0.1.zip", "Provenance Framework",
+                                                t["prompt_provenance"], "ZIP · 1.0.1")]), "prompts")
     archive = section(t["archive"], f'      <p><a href="/{lang}/archive/">{e(t["archive_lead"])}</a></p>', "archive")
     notes = '<div data-notes></div>'  # research notes, filled in by the script
     main = "\n".join([dynamic("overview", lang, prompts, notes), archive])
