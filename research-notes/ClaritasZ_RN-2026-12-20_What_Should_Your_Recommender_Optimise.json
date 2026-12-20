@@ -1,0 +1,16 @@
+{
+  "note_id": "RN-2026-12-20",
+  "date": "2026-12-20",
+  "title": "What Should Your Recommender Optimise?",
+  "description_en": "A worked example shows how product owners can tell whether a recommender release improves the service or merely increases use while weakening user control.",
+  "description_nl": "Een praktijkvoorbeeld laat zien hoe producteigenaren toetsen of een nieuwe aanbevelingsfunctie de dienst verbetert of vooral het gebruik verhoogt terwijl gebruikers minder grip krijgen.",
+  "topics": [
+    "AI Governance",
+    "Architecture Governance",
+    "Decision-Making",
+    "Service Architecture"
+  ],
+  "work_id": "W-20261220T143553494Z-J6KGXJ",
+  "lang": "en",
+  "file": "ClaritasZ_RN-2026-12-20_What_Should_Your_Recommender_Optimise.pdf"
+}
