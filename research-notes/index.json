@@ -1,6 +1,22 @@
 {
   "notes": [
     {
+      "note_id": "RN-2026-12-21",
+      "date": "2026-12-21",
+      "title": "Who Can Still Pay Offline?",
+      "description_en": "A retail exercise shows how service owners can test the reach of offline payment and decide where a separate fallback is needed.",
+      "description_nl": "Een winkeloefening laat zien hoe diensteigenaren het bereik van offline betalen toetsen en bepalen waar een aparte terugvalroute nodig is.",
+      "topics": [
+        "Operational Resilience",
+        "Service Architecture",
+        "Digital Sovereignty",
+        "Decision-Making"
+      ],
+      "work_id": "W-20261221T142847851Z-FK6PMT",
+      "lang": "en",
+      "file": "ClaritasZ_RN-2026-12-21_Who_Can_Still_Pay_Offline.pdf"
+    },
+    {
       "note_id": "RN-2026-12-20",
       "date": "2026-12-20",
       "title": "What Should Your Recommender Optimise?",
