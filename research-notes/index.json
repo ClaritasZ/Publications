@@ -1,6 +1,22 @@
 {
   "notes": [
     {
+      "note_id": "RN-2026-12-22",
+      "date": "2026-12-22",
+      "title": "Can Your Cloud Operator Act Alone?",
+      "description_en": "A worked example shows how service owners can test whether a local cloud operator can act within the required time without its technology supplier.",
+      "description_nl": "Een praktijkvoorbeeld laat zien hoe diensteigenaren toetsen of een lokale cloudoperator op tijd kan handelen zonder zijn technologieleverancier.",
+      "topics": [
+        "Digital Sovereignty",
+        "Cloud Infrastructure",
+        "Operational Resilience",
+        "Architecture Governance"
+      ],
+      "work_id": "W-20261222T143404120Z-ZWMV2R",
+      "lang": "en",
+      "file": "ClaritasZ_RN-2026-12-22_Can_Your_Cloud_Operator_Act_Alone.pdf"
+    },
+    {
       "note_id": "RN-2026-12-21",
       "date": "2026-12-21",
       "title": "Who Can Still Pay Offline?",
