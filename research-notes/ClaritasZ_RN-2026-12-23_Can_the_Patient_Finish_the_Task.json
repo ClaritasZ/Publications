@@ -1,0 +1,16 @@
+{
+  "note_id": "RN-2026-12-23",
+  "date": "2026-12-23",
+  "title": "Can the Patient Finish the Task?",
+  "description_en": "A patient portal example shows how service owners can test accessibility across suppliers and decide when a release is fit for use.",
+  "description_nl": "Een patiëntportaal laat zien hoe diensteigenaren toegankelijkheid over leveranciersgrenzen toetsen en bepalen of een release bruikbaar is.",
+  "topics": [
+    "Accessibility",
+    "Service Architecture",
+    "Customer Journey",
+    "Ownership"
+  ],
+  "work_id": "W-20261223T143400000Z-8QF3KS",
+  "lang": "en",
+  "file": "ClaritasZ_RN-2026-12-23_Can_the_Patient_Finish_the_Task.pdf"
+}
