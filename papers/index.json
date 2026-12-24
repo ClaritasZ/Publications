@@ -64,6 +64,23 @@
       ],
       "work_id": "W-20261216T050628466Z-H19RCC",
       "lang": "en"
+    },
+    {
+      "date": "2026-12-24",
+      "title": "The Value Journey",
+      "file": "the-value-journey.pdf",
+      "description_en": "Qualifying value where governance meets realisation: exploring alternatives and tracing their consequences to make the grounds for decisions explicit.",
+      "description_nl": "Waarde kwalificeren waar governance en realisatie elkaar ontmoeten: alternatieven verkennen en hun gevolgen herleiden om de grondslag voor besluiten expliciet te maken.",
+      "topics": [
+        "Enterprise Architecture",
+        "Architecture Governance",
+        "Value Creation",
+        "Decision-Making",
+        "Traceability",
+        "Perspective"
+      ],
+      "lang": "en",
+      "work_id": "W-20261224T114828793Z-Q7L417"
     }
   ]
 }
