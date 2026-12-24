@@ -1,6 +1,22 @@
 {
   "notes": [
     {
+      "note_id": "RN-2026-12-24",
+      "date": "2026-12-24",
+      "title": "Who Can Release the Research Result?",
+      "description_en": "A worked case shows how to design separate decisions for research access, safe release and the fitness of a result for a policy decision.",
+      "description_nl": "Een praktijkvoorbeeld laat zien hoe je toegang tot onderzoeksdata, veilige vrijgave en bruikbaarheid voor een beleidsbesluit als afzonderlijke beslissingen inricht.",
+      "topics": [
+        "Data Governance",
+        "Architecture Governance",
+        "Decision-Making",
+        "Public Services"
+      ],
+      "work_id": "W-20261224T143614250Z-7M6KHQ",
+      "lang": "en",
+      "file": "ClaritasZ_RN-2026-12-24_Who_Can_Release_the_Research_Result.pdf"
+    },
+    {
       "note_id": "RN-2026-12-23",
       "date": "2026-12-23",
       "title": "Can the Patient Finish the Task?",
