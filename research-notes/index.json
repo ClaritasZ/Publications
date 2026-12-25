@@ -1,6 +1,22 @@
 {
   "notes": [
     {
+      "note_id": "RN-2026-12-25",
+      "date": "2026-12-25",
+      "title": "Which Rule Applies to a Case Already in Progress?",
+      "description_en": "A shared link can identify the law. This note shows how public service teams can make a change in the law work consistently across intake, assessment and review, including for cases already in progress.",
+      "description_nl": "Een gedeelde link kan de wet identificeren. Deze note laat zien hoe publieke dienstverleners een wetswijziging consequent laten doorwerken in intake, beoordeling en herziening, ook voor lopende zaken.",
+      "topics": [
+        "Interoperability",
+        "Public Services",
+        "Architecture Governance",
+        "Traceability"
+      ],
+      "work_id": "W-20261225T143000000Z-R7J4M2",
+      "lang": "en",
+      "file": "ClaritasZ_RN-2026-12-25_Which_Rule_Applies.pdf"
+    },
+    {
       "note_id": "RN-2026-12-24",
       "date": "2026-12-24",
       "title": "Who Can Release the Research Result?",
