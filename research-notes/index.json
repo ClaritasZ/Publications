@@ -1,6 +1,22 @@
 {
   "notes": [
     {
+      "note_id": "RN-2026-12-26",
+      "date": "2026-12-26",
+      "title": "Can You Trust the Approval Queue After a Patch?",
+      "description_en": "A ServiceNow vulnerability prompts a practical question for service owners. What evidence is enough to release approvals that accumulated before the platform was fixed?",
+      "description_nl": "Een kwetsbaarheid in ServiceNow stelt diensteigenaren voor een praktische vraag. Welk bewijs is voldoende om goedkeuringen vrij te geven die vóór het herstel van het platform zijn vastgelegd?",
+      "topics": [
+        "Cybersecurity",
+        "Operational Resilience",
+        "Architecture Governance",
+        "Decision-Making"
+      ],
+      "work_id": "W-20261226T143000000Z-J7F4LX",
+      "lang": "en",
+      "file": "ClaritasZ_RN-2026-12-26_Can_You_Trust_the_Approval_Queue.pdf"
+    },
+    {
       "note_id": "RN-2026-12-25",
       "date": "2026-12-25",
       "title": "Which Rule Applies to a Case Already in Progress?",
