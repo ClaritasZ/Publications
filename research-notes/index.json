@@ -1,6 +1,22 @@
 {
   "notes": [
     {
+      "note_id": "RN-2026-12-27",
+      "date": "2026-12-27",
+      "title": "When Can You Retire a Data Feed?",
+      "description_en": "A delayed weather satellite launch and a phased data rollout show why the retirement decision belongs at the point where each service uses the feed.",
+      "description_nl": "Een uitgestelde weersatelliet en een gefaseerde uitrol laten zien waarom je per afnemende dienst moet vaststellen wanneer een bestaande gegevensbron uit kan.",
+      "topics": [
+        "Service Architecture",
+        "Operational Resilience",
+        "Decision-Making",
+        "Interoperability"
+      ],
+      "work_id": "W-20261227T143224000Z-G5K8P2",
+      "lang": "en",
+      "file": "ClaritasZ_RN-2026-12-27_When_Can_You_Retire_a_Data_Feed.pdf"
+    },
+    {
       "note_id": "RN-2026-12-26",
       "date": "2026-12-26",
       "title": "Can You Trust the Approval Queue After a Patch?",
