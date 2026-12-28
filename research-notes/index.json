@@ -1,6 +1,22 @@
 {
   "notes": [
     {
+      "note_id": "RN-2026-12-28",
+      "date": "2026-12-28",
+      "title": "What Should a VPN Connection Let You Do?",
+      "description_en": "A Cisco advisory gives service owners a way to test whether a failed gateway check could turn into permission to use an application or change its data.",
+      "description_nl": "Een Cisco-melding geeft diensteigenaren een manier om te toetsen of een falende controle bij de VPN toegang tot een applicatie of het wijzigen van gegevens mogelijk maakt.",
+      "topics": [
+        "Cybersecurity",
+        "Architecture Governance",
+        "Authority",
+        "Service Architecture"
+      ],
+      "work_id": "W-20261228T143000000Z-P7V4J2",
+      "lang": "en",
+      "file": "ClaritasZ_RN-2026-12-28_What_Should_a_VPN_Connection_Let_You_Do.pdf"
+    },
+    {
       "note_id": "RN-2026-12-27",
       "date": "2026-12-27",
       "title": "When Can You Retire a Data Feed?",
