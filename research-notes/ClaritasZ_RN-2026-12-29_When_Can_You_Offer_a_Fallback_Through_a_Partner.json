@@ -1,0 +1,16 @@
+{
+  "note_id": "RN-2026-12-29",
+  "date": "2026-12-29",
+  "title": "When Can You Offer a Fallback Through a Partner?",
+  "description_en": "Holiday rail disruption illustrates how to check both a partner's acceptance and the availability of the service before sending a customer to an alternative.",
+  "description_nl": "De verstoring van het kersttreinverkeer laat zien hoe je de acceptatie door een partner én de uitvoerbaarheid van het alternatief toetst voordat je een klant doorverwijst.",
+  "topics": [
+    "Service Architecture",
+    "Operational Resilience",
+    "Interoperability",
+    "Decision-Making"
+  ],
+  "work_id": "W-20261229T143000000Z-B8M2K5",
+  "lang": "en",
+  "file": "ClaritasZ_RN-2026-12-29_When_Can_You_Offer_a_Fallback_Through_a_Partner.pdf"
+}
