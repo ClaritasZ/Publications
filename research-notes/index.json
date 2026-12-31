@@ -1,6 +1,23 @@
 {
   "notes": [
     {
+      "note_id": "RN-2026-12-30",
+      "date": "2026-12-30",
+      "title": "The Printer Is Patched. Can Anyone Print?",
+      "description_en": "A print management security update illustrates why conformance evidence and evidence that legitimate users can still complete their work belong in the same decision, without confusing them.",
+      "description_nl": "Een beveiligingsupdate voor printmanagement laat zien waarom bewijs van normconformiteit en bewijs dat bevoegde gebruikers hun werk kunnen blijven doen bij hetzelfde besluit horen, zonder ze te verwarren.",
+      "topics": [
+        "Cybersecurity",
+        "Service Architecture",
+        "Architecture Governance",
+        "Value Creation",
+        "Decision-Making"
+      ],
+      "work_id": "W-20261230T111621855Z-Z1MZLP",
+      "lang": "en",
+      "file": "ClaritasZ_RN-2026-12-30_The_Printer_Is_Patched_Can_Anyone_Print.pdf"
+    },
+    {
       "note_id": "RN-2026-12-29",
       "date": "2026-12-29",
       "title": "When Can You Offer a Fallback Through a Partner?",
