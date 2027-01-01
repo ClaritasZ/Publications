@@ -24,6 +24,19 @@
   to = "/note/index.html"
   status = 200
 
+# These two publications were recategorised as essays. Preserve their original viewer links.
+[[redirects]]
+  from = "/papers/als-het-middel-uitvalt"
+  to = "/essays/als-het-middel-uitvalt"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/papers/when-the-means-fail"
+  to = "/essays/when-the-means-fail"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "/papers/*"
   to = "/note/index.html"

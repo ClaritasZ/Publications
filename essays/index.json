@@ -79,6 +79,40 @@
       ],
       "work_id": "W-20261214T105301098Z-2C380N",
       "lang": "en"
+    },
+    {
+      "date": "2027-01-01",
+      "title": "Als het middel uitvalt",
+      "file": "als-het-middel-uitvalt.pdf",
+      "description_en": "A banking disruption illustrates what a service consumer must be able to organise when the means of execution fail: alternative routes, authority, grounds for decisions and demonstrable results for the consumer.",
+      "description_nl": "Een bankstoring laat zien wat een afnemer zelf moet kunnen organiseren wanneer het uitvoeringsmiddel uitvalt: alternatieve routes, mandaat, grondslag en aantoonbare resultaten voor de afnemer.",
+      "topics": [
+        "Service Architecture",
+        "Operational Resilience",
+        "Architecture Governance",
+        "Authority",
+        "Decision-Making",
+        "Public Services"
+      ],
+      "work_id": "W-20270101T205310044Z-0K46HP",
+      "lang": "nl"
+    },
+    {
+      "date": "2027-01-01",
+      "title": "When the Means Fail",
+      "file": "when-the-means-fail.pdf",
+      "description_en": "A banking disruption illustrates what a service consumer must be able to organise when the means of execution fail: alternative routes, authority, grounds for decisions and demonstrable results for the consumer.",
+      "description_nl": "Een bankstoring laat zien wat een afnemer zelf moet kunnen organiseren wanneer het uitvoeringsmiddel uitvalt: alternatieve routes, mandaat, grondslag en aantoonbare resultaten voor de afnemer.",
+      "topics": [
+        "Service Architecture",
+        "Operational Resilience",
+        "Architecture Governance",
+        "Authority",
+        "Decision-Making",
+        "Public Services"
+      ],
+      "work_id": "W-20270101T205310044Z-0K46HP",
+      "lang": "en"
     }
   ]
 }
