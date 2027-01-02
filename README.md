@@ -19,7 +19,22 @@ The weekly and monthly reports series closed in October 2026. The published edit
 
 publications.claritasz.com is built from these folders on every push to `main` (see `build.py`). AI prompts are still described in `build.py`.
 
-Research notes, papers and essays need no build and no change to `build.py`. Each folder has a register (`research-notes/index.json`, `papers/index.json`, `essays/index.json`) that the site reads live. A publication is shown at `/research-notes/RN-YYYY-MM-DD`, `/papers/<name>` or `/essays/<name>`. Topics come from the registers; if `topics.json` exists it is the controlled list of topics. Pushes that only touch these folders, `topics.json`, `linkedin-outbox/` or `.github/` do not start a Netlify build.
+Research notes, papers and essays need no build and no change to `build.py`. Each folder has a register (`research-notes/index.json`, `papers/index.json`, `essays/index.json`) that the site reads live. A publication is shown at `/research-notes/RN-YYYY-MM-DD`, `/papers/<name>` or `/essays/<name>`. Topics come from the registers; if `topics.json` exists it is the controlled list of topics. Pushes that only touch these folders, `topics.json`, `display.json`, `linkedin-outbox/` or `.github/` do not start a Netlify build.
+
+## What the overview shows
+
+`display.json` decides what the overview shows. The site reads it live, so a change needs no build. It never removes anything: the archive and every address keep working.
+
+| Setting | Meaning |
+|---|---|
+| `order` | Order of the sections: `papers`, `essays`, `prompts`, `research-notes`. A section left out comes last; the archive always closes the page. |
+| `days` | How many days a publication stays on the overview, today included. `null` is no limit. |
+| `max` | The highest number shown. `null` is no limit; `0` with `min` `0` hides the section, unless something is pinned. |
+| `min` | The newest publications that stay, whatever `days` and `max` say. |
+| `pin` | Publications that always stay, by address: `"papers/the-governance-chain"`. |
+| `archive` | Publications taken off the overview, by address. |
+
+`archive` wins over `pin`, `pin` over `min`, and `min` over `days` and `max`. A language version stands for the whole work. Choosing a topic shows every publication on that topic, whatever `display.json` says. A missing file or an invalid value falls back to the defaults in `assets/publications.js`.
 
 
 ## LinkedIn publication outbox

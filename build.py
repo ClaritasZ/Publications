@@ -5,7 +5,7 @@ Essays each have a register in this repository (research-notes/index.json,
 papers/index.json, essays/index.json) and assets/publications.js reads those
 registers in the visitor's browser. A new publication therefore needs no build
 and no change here. netlify.toml skips builds for pushes that only touch the
-publication folders, topics.json, topic-translations.json, tools/,
+publication folders, topics.json, topic-translations.json, display.json, tools/,
 linkedin-outbox/ or .github/.
 
 Netlify runs this script when the frame changes; nothing it writes (nl/, en/,
@@ -157,8 +157,8 @@ def index_page(lang):
     prompts = section(t["prompts"], tiles([tile("/prompts/provenance-framework-v1.0.1.zip", "Provenance Framework",
                                                 t["prompt_provenance"], "ZIP · 1.0.1")]), "prompts")
     archive = section(t["archive"], f'      <p><a href="/{lang}/archive/">{e(t["archive_lead"])}</a></p>', "archive")
-    notes = '<div data-notes></div>'  # research notes, filled in by the script
-    main = "\n".join([dynamic("overview", lang, prompts, notes), archive])
+    # The script puts the AI prompts in the place display.json gives them.
+    main = "\n".join([dynamic("overview", lang, prompts), archive])
     return page(lang, "", t["title"], t["lead"], main, back=f"{BRAND}/{lang}/")
 
 

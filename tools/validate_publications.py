@@ -309,10 +309,77 @@ class Validator:
             if key not in normalized:
                 self.warn("topic-translations.json", f"missing Dutch translation for {original}")
 
+    def validate_display(self) -> None:
+        name = "display.json"
+        if not (self.root / name).exists():
+            return
+        before = len(self.errors)
+        data = self.load_json(name)
+        if len(self.errors) > before:
+            return
+        if not isinstance(data, dict):
+            self.error(name, "must be an object")
+            return
+        for key in data:
+            if key not in ("order", "pin", "archive", *KINDS):
+                self.error(f"{name}.{key}", "unknown setting")
+
+        sections = ("papers", "essays", "prompts", "research-notes")
+        order = data.get("order", list(sections))
+        if not isinstance(order, list):
+            self.error(f"{name}.order", "must be a list")
+        else:
+            for index, section in enumerate(order):
+                if section not in sections:
+                    self.error(f"{name}.order[{index}]", f"must be one of {', '.join(sections)}")
+                elif section in order[:index]:
+                    self.error(f"{name}.order[{index}]", f"{section} occurs twice")
+            for section in sections:
+                if section not in order:
+                    self.warn(f"{name}.order", f"{section} is missing and comes last")
+
+        for kind in KINDS:
+            limits = data.get(kind, {})
+            if not isinstance(limits, dict):
+                self.error(f"{name}.{kind}", "must be an object")
+                continue
+            for key, value in limits.items():
+                location = f"{name}.{kind}.{key}"
+                if key not in ("days", "max", "min"):
+                    self.error(location, "unknown setting; use days, max or min")
+                    continue
+                if value is None and key != "min":
+                    continue
+                least = 1 if key == "days" else 0
+                if type(value) is not int or not least <= value <= 36500:
+                    allowed = "" if key == "min" else " or null"
+                    self.error(location, f"must be a whole number from {least} to 36500{allowed}")
+
+        works: dict[str, str] = {}
+        for publication in self.publications:
+            item = publication.item
+            identity = item.get("note_id") if publication.kind == "research-notes" else str(item.get("file", ""))[:-4]
+            address = f"{publication.kind}/{identity}"
+            works[address] = str(item.get("work_id") or address)
+        chosen: dict[str, set[str]] = {"pin": set(), "archive": set()}
+        for key, found in chosen.items():
+            addresses = data.get(key, [])
+            if not isinstance(addresses, list):
+                self.error(f"{name}.{key}", "must be a list")
+                continue
+            for index, address in enumerate(addresses):
+                if not isinstance(address, str) or address not in works:
+                    self.error(f"{name}.{key}[{index}]", f"no published publication has the address {address}")
+                else:
+                    found.add(works[address])
+        if chosen["pin"] & chosen["archive"]:
+            self.warn(name, "a publication is in both pin and archive; archive wins")
+
     def run(self) -> int:
         self.validate_registers()
         self.validate_relations()
         self.validate_translations()
+        self.validate_display()
         for warning in self.warnings:
             print(f"WARNING: {warning}")
         for error in self.errors:

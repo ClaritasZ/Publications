@@ -5,9 +5,9 @@
   command = "python3 build.py"
   publish = "."
   # Skip the build (exit 0) when a push only touches publications, topics.json,
-  # topic-translations.json, tools/, the LinkedIn outbox or workflows. Publications are read live from GitHub by
+  # topic-translations.json, display.json, tools/, the LinkedIn outbox or workflows. Publications are read live from GitHub by
   # assets/publications.js, so they need no build and cost no credits.
-  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':(exclude)research-notes' ':(exclude)papers' ':(exclude)essays' ':(exclude)topics.json' ':(exclude)topic-translations.json' ':(exclude)tools' ':(exclude)linkedin-outbox' ':(exclude).github'"
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':(exclude)research-notes' ':(exclude)papers' ':(exclude)essays' ':(exclude)topics.json' ':(exclude)topic-translations.json' ':(exclude)display.json' ':(exclude)tools' ':(exclude)linkedin-outbox' ':(exclude).github'"
 
 # The page reads registers and PDFs through /bron/. Netlify fetches them from
 # the repository behind the scenes, so visitors never see the GitHub address.

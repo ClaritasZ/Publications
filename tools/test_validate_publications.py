@@ -115,6 +115,34 @@ class ValidatorTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("title differs", result.stderr)
 
+    def test_display_settings(self) -> None:
+        (self.root / "papers/test-paper.pdf").touch()
+        self.write_json("papers/index.json", {"papers": [self.paper()]})
+        self.write_json("display.json", {
+            "order": ["essays", "papers", "prompts", "research-notes"],
+            "papers": {"days": None, "max": 3, "min": 0},
+            "pin": ["papers/test-paper"],
+        })
+        result = self.run_validator("--allow-legacy")
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_invalid_display_settings_are_rejected(self) -> None:
+        cases = {
+            "must be one of": {"order": ["paper"]},
+            "occurs twice": {"order": ["papers", "papers"]},
+            "whole number": {"papers": {"days": 0}},
+            "use days, max or min": {"papers": {"dagen": 3}},
+            "unknown setting": {"notes": {"days": 3}},
+            "no published publication": {"archive": ["papers/unknown"]},
+            "must be an object": [],
+        }
+        for message, display in cases.items():
+            with self.subTest(message):
+                self.write_json("display.json", display)
+                result = self.run_validator("--allow-legacy")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(message, result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

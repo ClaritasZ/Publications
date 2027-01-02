@@ -1,0 +1,8 @@
+{
+  "order": ["papers", "essays", "prompts", "research-notes"],
+  "research-notes": { "days": 16, "max": null, "min": 0 },
+  "papers": { "days": null, "max": null, "min": 0 },
+  "essays": { "days": null, "max": null, "min": 0 },
+  "pin": [],
+  "archive": []
+}

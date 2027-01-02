@@ -22,6 +22,12 @@
  * missing translation shows the English key. If topics.json exists, it is the
  * controlled list of topics. Case and spacing never make two topics different.
  *
+ * display.json decides what the overview shows: the order of the sections, per
+ * kind the number of days, the maximum and the minimum, and which publications
+ * are pinned to the overview or moved to the archive. A missing file or an
+ * invalid value means the default in DISPLAY below. The archive and the
+ * publication pages never look at it: every publication keeps its address.
+ *
  * The overview and the archive read every register. A publication page reads
  * only the register of its own kind. When GitHub cannot be reached the page
  * says so and shows nothing else.
@@ -30,9 +36,8 @@
   "use strict";
 
   var RAW = "/bron/";
-  var CACHE_KEY = "claritasz-publications-v2";
+  var CACHE_KEY = "claritasz-publications-v3";
   var CACHE_MS = 5 * 60 * 1000;
-  var RECENT_DAYS = 16;      /* today and the 15 calendar days before it */
   var TOPIC_LIMIT = 16;      /* works shown for one topic */
   var NOTE_ID = /^RN-(\d{4}-\d{2}-\d{2})(?:-(NL|EN))?$/;
   var WORK_ID = /^W-(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(\d{3})Z-[0-9BCDFGHJKLMNPQRSTVWXZ]{6}$/;
@@ -40,22 +45,34 @@
   var FILE = /^[A-Za-z0-9_-]+\.pdf$/;
   var LANGS = ["nl", "en"];
 
+  /* Used when display.json is missing or a value in it is invalid. days counts
+     today: 16 is today and the 15 calendar days before it. null is no limit. */
+  var DISPLAY = {
+    order: ["papers", "essays", "prompts", "research-notes"],
+    notes:  { days: 16,   max: null, min: 0 },
+    papers: { days: null, max: null, min: 0 },
+    essays: { days: null, max: null, min: 0 }
+  };
+
   var KINDS = {
-    notes:  { dir: "research-notes", key: "notes" },
-    papers: { dir: "papers", key: "papers" },
-    essays: { dir: "essays", key: "essays" }
+    notes:  { dir: "research-notes", key: "notes", heading: "Research Notes" },
+    papers: { dir: "papers", key: "papers", heading: "Papers" },
+    essays: { dir: "essays", key: "essays", heading: "Essays" }
   };
 
   var TEXT = {
     nl: {
       unavailable: "Brongegevens momenteel niet beschikbaar.",
       notFound: "Deze publicatie bestaat niet.",
-      noneRecent: "Geen research notes in de afgelopen 16 dagen.",
+      noneRecent: function (kind, days) {
+        return "Geen " + this.plural[kind] + (days === 1 ? " vandaag." : " in de afgelopen " + days + " dagen.");
+      },
       none: "Nog niets gepubliceerd.",
       download: "PDF downloaden", loading: "Laden…",
       topic: "Onderwerp", all: "Alle onderwerpen",
       shown: function (s, t) { return s + " van " + t + " getoond · " + (t - s) + " meer in het archief"; },
-      older: "Oudere research notes in het archief",
+      older: function (kind) { return (kind === "notes" ? "Oudere " : "Meer ") + this.plural[kind] + " in het archief"; },
+      plural: { notes: "research notes", papers: "papers", essays: "essays" },
       kind: { notes: "Research Note", papers: "Paper", essays: "Essay" },
       version: { nl: "Nederlandse versie", en: "English version" },
       months: ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus",
@@ -64,12 +81,15 @@
     en: {
       unavailable: "Source data currently unavailable.",
       notFound: "This publication does not exist.",
-      noneRecent: "No research notes in the last 16 days.",
+      noneRecent: function (kind, days) {
+        return "No " + this.plural[kind] + (days === 1 ? " today." : " in the last " + days + " days.");
+      },
       none: "Nothing published yet.",
       download: "Download PDF", loading: "Loading…",
       topic: "Topic", all: "All topics",
       shown: function (s, t) { return s + " of " + t + " shown · " + (t - s) + " more in the archive"; },
-      older: "Older research notes in the archive",
+      older: function (kind) { return (kind === "notes" ? "Older " : "More ") + this.plural[kind] + " in the archive"; },
+      plural: { notes: "research notes", papers: "papers", essays: "essays" },
       kind: { notes: "Research Note", papers: "Paper", essays: "Essay" },
       version: { nl: "Nederlandse versie", en: "English version" },
       months: ["January", "February", "March", "April", "May", "June", "July", "August",
@@ -235,17 +255,60 @@
     return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Amsterdam" }).format(now || new Date());
   }
 
-  function windowStart(today) {
+  function windowStart(today, days) {
     var d = new Date(today + "T12:00:00Z");
-    d.setUTCDate(d.getUTCDate() - (RECENT_DAYS - 1));
+    d.setUTCDate(d.getUTCDate() - (days - 1));
     return d.toISOString().slice(0, 10);
   }
 
-  function recentNotes(works, today) {
-    var from = windowStart(today);
-    return works.filter(function (w) {
-      return w.kind === "notes" && w.date >= from && w.date <= today;
+  /* display.json, checked value by value against DISPLAY. */
+  function displaySettings(data) {
+    var given = data && typeof data === "object" && !Array.isArray(data) ? data : {};
+    function number(value, least, otherwise) {
+      if (value === null && otherwise !== 0) return null;
+      return typeof value === "number" && value % 1 === 0 && value >= least && value <= 36500 ? value : otherwise;
+    }
+    function addresses(value) {
+      return Array.isArray(value) ? value.filter(function (x) { return typeof x === "string"; }) : [];
+    }
+    var order = [];
+    (Array.isArray(given.order) ? given.order : []).concat(DISPLAY.order).forEach(function (name) {
+      if (DISPLAY.order.indexOf(name) !== -1 && order.indexOf(name) === -1) order.push(name);
+    });
+    var settings = { order: order, pin: addresses(given.pin), archive: addresses(given.archive) };
+    Object.keys(KINDS).forEach(function (kind) {
+      var g = given[KINDS[kind].dir];
+      if (!g || typeof g !== "object") g = {};
+      settings[kind] = {
+        days: number(g.days, 1, DISPLAY[kind].days),
+        max: number(g.max, 0, DISPLAY[kind].max),
+        min: number(g.min, 0, DISPLAY[kind].min)
+      };
+    });
+    return settings;
+  }
+
+  /* Is one of the versions of this work in the list? "papers/the-value-journey" */
+  function listed(work, addresses) {
+    return Object.keys(work.versions).some(function (lang) {
+      return addresses.indexOf(work.versions[lang].href.slice(1)) !== -1;
+    });
+  }
+
+  /* What the overview shows of one kind, newest first, and whether the archive
+     holds more. archive wins over pin, pin over min, min over days and max. */
+  function selectWorks(works, kind, settings, today) {
+    var s = settings[kind];
+    var all = works.filter(function (w) {
+      return w.kind === kind && (kind !== "notes" || w.date <= today);
     }).sort(newestFirst);
+    var open = all.filter(function (w) { return !listed(w, settings.archive); });
+    var from = s.days === null ? "" : windowStart(today, s.days);
+    var count = open.filter(function (w) { return w.date >= from; }).length;
+    if (s.max !== null) count = Math.min(count, s.max);
+    count = Math.max(count, s.min);
+    var shown = open.filter(function (w, i) { return i < count || listed(w, settings.pin); });
+    return { shown: shown, more: shown.length < all.length };
   }
 
   /* ---------- Fetching ---------- */
@@ -279,7 +342,8 @@
     var tr = getJSON("topic-translations.json", null).then(function (d) {
       return d && d.nl && typeof d.nl === "object" ? d.nl : null;
     }).catch(function () { return null; });
-    return Promise.all([vocab, tr]);
+    var display = getJSON("display.json", null).catch(function () { return null; });
+    return Promise.all([vocab, tr, display]);
   }
 
   /* Overview and archive: every register. */
@@ -290,7 +354,7 @@
     } catch (e) { /* storage unavailable */ }
     return Promise.all([Promise.all(Object.keys(KINDS).map(loadKind)), loadExtras()]).then(function (res) {
       var items = applyTopics([].concat.apply([], res[0]), res[1][0]);
-      var data = { items: items, translations: res[1][1] };
+      var data = { items: items, translations: res[1][1], display: res[1][2] };
       try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data: data })); }
       catch (e) { /* storage unavailable */ }
       return data;
@@ -372,20 +436,41 @@
     return s;
   }
 
+  /* One kind on the overview, or null when there is nothing to say about it. */
+  function kindSection(kind, works, settings, today, lang, t, translations) {
+    var days = settings[kind].days;
+    var choice = selectWorks(works, kind, settings, today);
+    var body = el("div");
+    if (choice.shown.length) body.appendChild(tiles(choice.shown, lang, t, translations));
+    else if (settings[kind].max === 0) return null;            /* switched off */
+    else if (days !== null && (choice.more || kind === "notes")) {
+      body.appendChild(el("p", "note-message", t.noneRecent(kind, days)));
+    }
+    else if (kind === "notes") body.appendChild(el("p", "note-message", t.none));
+    else return null;
+    if (choice.more) {
+      var p = el("p", "more");
+      var link = el("a", "", t.older(kind));
+      link.href = "/" + lang + "/archive/";
+      p.appendChild(link);
+      body.appendChild(p);
+    }
+    return section(KINDS[kind].heading, body, KINDS[kind].dir);
+  }
+
   /* /nl/ and /en/: topic menu, then either the topic results or the overview. */
   function renderOverview(root, lang) {
     var t = TEXT[lang];
     var param = new URLSearchParams(location.search).get("topic");
     var bar = root.querySelector("[data-topics]");
     var main = root.querySelector("[data-overview]");
-    var notesBox = root.querySelector("[data-notes]") || main;   /* below AI prompts */
+    var prompts = root.querySelector("#prompts");                /* built by build.py */
     loadAll().then(function (data) {
       var tr = data.translations;
       var works = groupWorks(data.items);
       var topic = resolveTopic(param, works, tr);
       topicMenu(bar, works, lang, t, tr, topic, "/" + lang + "/");
       main.textContent = "";
-      if (notesBox !== main) notesBox.textContent = "";
       if (topic) {
         var hits = byTopic(works, topic);
         var body = el("div");
@@ -405,24 +490,15 @@
         return;
       }
       var today = amsterdamToday();
-      var recent = recentNotes(works, today);
-      var notes = el("div");
-      notes.appendChild(recent.length ? tiles(recent, lang, t, tr) : el("p", "note-message", t.noneRecent));
-      if (works.some(function (w) { return w.kind === "notes" && w.date < windowStart(today); })) {
-        var p = el("p", "more");
-        var link = el("a", "", t.older);
-        link.href = "/" + lang + "/archive/";
-        p.appendChild(link);
-        notes.appendChild(p);
-      }
-      [["papers", "Papers"], ["essays", "Essays"]].forEach(function (k) {
-        var list = works.filter(function (w) { return w.kind === k[0]; }).sort(newestFirst);
-        if (list.length) main.appendChild(section(k[1], tiles(list, lang, t, tr), k[0]));
+      var settings = displaySettings(data.display);
+      settings.order.forEach(function (name) {
+        if (name === "prompts") { if (prompts) main.appendChild(prompts); return; }
+        var kind = name === "research-notes" ? "notes" : name;
+        var s = kindSection(kind, works, settings, today, lang, t, tr);
+        if (s) main.appendChild(s);
       });
-      notesBox.appendChild(section("Research Notes", notes, "research-notes"));
     }).catch(function () {
       bar.textContent = "";
-      if (notesBox !== main) notesBox.textContent = "";
       message(main, t.unavailable);
     });
   }
@@ -598,7 +674,8 @@
       validItem: validItem, validWorkId: validWorkId, parseRegister: parseRegister,
       applyTopics: applyTopics, groupWorks: groupWorks, pick: pick, label: label,
       resolveTopic: resolveTopic, topicCounts: topicCounts, menuEntries: menuEntries,
-      byTopic: byTopic, recentNotes: recentNotes, windowStart: windowStart,
+      byTopic: byTopic, windowStart: windowStart,
+      displaySettings: displaySettings, selectWorks: selectWorks,
       amsterdamToday: amsterdamToday, topicKey: topicKey
     };
   }
