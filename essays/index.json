@@ -113,6 +113,42 @@
       ],
       "work_id": "W-20270101T205310044Z-0K46HP",
       "lang": "en"
+    },
+    {
+      "date": "2027-01-02",
+      "title": "Wie kiest, wie draagt het risico?",
+      "file": "wie-kiest-wie-draagt-het-risico.pdf",
+      "description_en": "A data breach at a shared recruitment supplier shows how separate supplier choices can concentrate risk for the same applicant and raises the question of responsibility across organisational boundaries.",
+      "description_nl": "Een datalek bij een gedeelde recruitmentleverancier maakt zichtbaar hoe afzonderlijke leverancierskeuzes risico’s voor dezelfde sollicitant kunnen concentreren en stelt de vraag naar verantwoordelijkheid in samenhang.",
+      "topics": [
+        "Risk Concentration",
+        "Supplier Dependency",
+        "Cybersecurity",
+        "Fundamental Rights",
+        "Architecture Governance",
+        "Public Services",
+        "Responsibility"
+      ],
+      "work_id": "W-20270102T090239110Z-WG8G8D",
+      "lang": "nl"
+    },
+    {
+      "date": "2027-01-02",
+      "title": "Who Chooses, Who Bears the Risk?",
+      "file": "who-chooses-who-bears-the-risk.pdf",
+      "description_en": "A data breach at a shared recruitment supplier shows how separate supplier choices can concentrate risk for the same applicant and raises the question of responsibility across organisational boundaries.",
+      "description_nl": "Een datalek bij een gedeelde recruitmentleverancier maakt zichtbaar hoe afzonderlijke leverancierskeuzes risico’s voor dezelfde sollicitant kunnen concentreren en stelt de vraag naar verantwoordelijkheid in samenhang.",
+      "topics": [
+        "Risk Concentration",
+        "Supplier Dependency",
+        "Cybersecurity",
+        "Fundamental Rights",
+        "Architecture Governance",
+        "Public Services",
+        "Responsibility"
+      ],
+      "work_id": "W-20270102T090239110Z-WG8G8D",
+      "lang": "en"
     }
   ]
 }
